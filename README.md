@@ -1,3 +1,28 @@
 # Ollie Math Games
 
 Math games for Ollie.
+
+## Slice Squadron
+
+An original space-shooter for practising fractions. Each of the 8 planets teaches one idea with a short demo, then three runs (Cadet, Pilot, Ace) that get faster, with music that speeds up too. Get 8 out of 10 right to clear a run.
+
+**Play it:** https://allxsmith.github.io/ollie-math-games/
+
+| Planet | Idea |
+| --- | --- |
+| Slice Station | What a fraction is |
+| Twin Moons | Equivalent fractions |
+| Big Dipper | Comparing fractions |
+| Crunch Comet | Simplifying |
+| Matchbox Nebula | Adding and subtracting, same bottoms |
+| Mixmatch Rings | Adding and subtracting, different bottoms |
+| Times Tunnel | Multiplying |
+| Whole Lotta Planet | Mixed numbers |
+
+Controls: tap or click a lane, or use the arrow keys and Space (1 to 4 also pick a lane). Progress is saved in the browser.
+
+The full concept ladder and mastery rules are in [lesson-plan.md](lesson-plan.md).
+
+## How it's built
+
+Everything is in one file, `index.html`: a canvas game with Web Audio music, no build step. Pushing to `main` runs `.github/workflows/pages.yml`, which publishes the site to GitHub Pages.
