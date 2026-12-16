@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Slice Squadron</title>
+<meta name="claude:search" content="Slice Squadron is an arcade space-shooter math game for practising fractions. You steer a little ship and blast the asteroid carrying the right answer while an original chiptune soundtrack speeds up with each run. Eight planets go from what a fraction is, through equivalent, comparing, simplifying, adding, subtracting and multiplying fractions, to mixed numbers, each with a short animated lesson, three faster runs, points, streaks, stars and level-complete celebrations. Like an educational blaster game crossed with a language-learning streak app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a2a;--ink:#f4f1ff;--y:#ffcf33;--c:#39d5ff;--p:#ff5fa2;--g:#5cf2a0;--o:#ff8a3d;--card:#1d1755;--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:800 17px/1.1 "Baloo 2",system-ui,sans-serif;color:#1a1240;background:var(--y);border:0;border-radius:14px;min-height:48px;padding:8px 20px;cursor:pointer;box-shadow:0 4px 0 #b88a00;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #b88a00}
+button.ghost{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default;transform:none}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 16px 48px}
+.wrap{max-width:1120px;margin:0 auto}
+#map header{display:flex;gap:20px 32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin:8px 0 22px}
+#map h1{font-size:clamp(44px,8vw,72px);color:var(--y);text-shadow:0 5px 0 #6b2fd1}
+.sub{max-width:560px;font-size:17px;color:#dcd5ff;margin:8px 0 0}
+.side{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:rgba(0,0,0,.35);border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:800;white-space:nowrap}
+.pill b{color:var(--y)}
+.pill.fire b{color:var(--o)}
+.side .go{font-size:22px;padding:12px 30px;min-height:56px}
+.planets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.pl{background:rgba(29,23,85,.85);border:2px solid var(--line);border-radius:22px;padding:14px;text-align:left;color:var(--ink);box-shadow:none;display:grid;grid-template-columns:76px 1fr;gap:2px 14px;align-items:center;font-family:Nunito,system-ui,sans-serif}
+.pl:active{box-shadow:none}
+.pl .orb{grid-row:span 4}
+.pl small{color:#b9b0f0;font-weight:800;font-size:13px}
+.pl h3{font-size:22px}
+.pl .cn{font-weight:600;font-size:15px;color:#e7e2ff}
+.pl.locked{opacity:.45}
+.pl.next{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,207,51,.25)}
+.orb{width:76px;height:76px;border-radius:50%;position:relative;box-shadow:inset -10px -10px 0 rgba(0,0,0,.25)}
+.orb::after{content:"";position:absolute;inset:38% -14%;border:3px solid rgba(255,255,255,.45);border-radius:50%;transform:rotate(-18deg)}
+.stars{color:var(--y);letter-spacing:3px;font-size:20px;line-height:1}
+.stars i{font-style:normal;opacity:.22}.stars i.on{opacity:1}
+.how{margin-top:26px;background:rgba(0,0,0,.28);border-radius:22px;padding:18px 20px;color:#dcd5ff;max-width:820px}
+.how h3{color:var(--c);font-size:24px;margin-bottom:6px}
+.how p{margin:6px 0}
+#hud{position:fixed;left:0;right:0;top:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) 10px 0}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:1000px;margin:0 auto}
+#hud button{pointer-events:auto;min-height:44px;padding:6px 14px;font-size:15px}
+.tag{background:rgba(0,0,0,.4);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.dots{display:flex;gap:5px;flex:1;justify-content:center;min-width:150px}
+.dots span{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3)}
+.dots .ok{background:var(--g);border-color:var(--g)}.dots .no{background:var(--p);border-color:var(--p)}.dots .cur{border-color:var(--y);transform:scale(1.25)}
+#score{font:800 24px "Baloo 2",system-ui;color:var(--y);min-width:64px;text-align:right}
+#combo{font:800 15px "Baloo 2",system-ui;background:var(--o);color:#1a1240;border-radius:999px;padding:4px 12px}
+#combo.hot{animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+#prompt{margin:10px auto 0;max-width:760px;background:rgba(18,13,66,.9);border:2px solid rgba(57,213,255,.55);border-radius:20px;padding:10px 18px;text-align:center}
+#ptext{font:800 clamp(20px,3.6vw,30px)/1.2 "Baloo 2",system-ui;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#ptext em{font-style:normal;color:var(--y)}
+#ptext small{display:block;width:100%;font:700 14px Nunito,system-ui;color:#bdb4f2}
+#hint{font:700 15px/1.3 Nunito,system-ui;color:#bff3ff;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(57,213,255,.4)}
+#hint b{color:var(--c)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .12em;font-family:"Baloo 2",system-ui;font-weight:800}
+.fr b{display:block;padding:0 .14em}
+.fr b:first-child{border-bottom:.1em solid currentColor;padding-bottom:.08em}
+.fr b:last-child{padding-top:.08em}
+.mx{display:inline-flex;align-items:center;font-family:"Baloo 2",system-ui;font-weight:800;white-space:nowrap}
+.mx>span:first-child{font-size:1.35em;margin-right:.05em}
+#modal{position:fixed;inset:0;background:rgba(5,3,25,.72);display:grid;place-items:center;padding:14px;overflow-y:auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px 20px;max-width:580px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:rise .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.card h2{font-size:clamp(28px,6vw,38px);color:var(--y)}
+.card .kick{font:800 14px Nunito,system-ui;color:var(--c);margin-bottom:4px}
+.card p{font-size:17px;margin:10px 0}
+.card .ans{font:800 22px "Baloo 2",system-ui;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center;margin:12px 0;font:800 26px "Baloo 2",system-ui}
+.eq{font:800 32px "Baloo 2",system-ui;color:var(--c)}
+.opt{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:14px;font-size:22px}
+.opt.hl{background:rgba(92,242,160,.18);outline:3px solid var(--g)}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.lvls{display:grid;gap:10px;margin:14px 0}
+.lvls button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.lvls button span{font:700 14px Nunito,system-ui}
+.sdots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.sdots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}.sdots i.on{background:var(--y)}
+.lesson{min-height:220px}
+.big-stars{font-size:54px;letter-spacing:6px;color:var(--y);line-height:1;margin:10px 0}
+.big-stars i{font-style:normal;display:inline-block;opacity:.18}
+.big-stars i.on{opacity:1;animation:star .5s both}
+@keyframes star{from{transform:scale(0) rotate(-90deg)}60%{transform:scale(1.4)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:rgba(0,0,0,.28);border-radius:14px;padding:8px 4px}
+.stats b{display:block;font:800 28px "Baloo 2",system-ui;color:var(--y)}
+.stats span{font-size:13px;color:#cfc8ff}
+.badge{display:inline-block;background:var(--g);color:#0c2a1a;border-radius:999px;padding:4px 14px;font-weight:800;margin:4px}
+.coach{display:inline-block;background:var(--c);color:#0b1a40;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px}
+.pie .sl,.bar .sl{animation:fill .45s both}
+.pie path{transform-box:view-box;transform-origin:50% 50%}
+@keyframes fill{from{opacity:0;transform:scale(.4)}}
+.pop{animation:pop .5s both}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:600px){.side{align-items:flex-start}.pills{justify-content:flex-start}#hud .tag{font-size:12px}.dots span{width:11px;height:11px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="map" class="screen">
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Slice Squadron</h1>
+        <p class="sub">Fly through the fraction galaxy. Blast the asteroid with the right answer, master each planet, and unlock the next idea.</p>
+      </div>
+      <div class="side">
+        <div class="pills" id="pills"></div>
+        <div class="pills"><button class="ghost muteBtn">Sound on</button><button class="go" id="goBtn">Play</button></div>
+      </div>
+    </header>
+    <div class="planets" id="planets"></div>
+    <div class="how">
+      <h3>How mastery works</h3>
+      <p>Every planet starts with a short animated lesson. Then come three runs of 10 questions: <b>Cadet</b>, <b>Pilot</b> and <b>Ace</b>. Each run is faster, the music speeds up, and the hints fade away.</p>
+      <p>Get <b>8 of 10</b> right to clear a run (9 earns two stars, 10 earns three). Clear the Ace run to master the planet and unlock the next lesson. Wrong answers never end the game: the coach shows the right answer and why.</p>
+      <p>Controls: tap a lane to fly there and fire. On a keyboard, use the arrow keys and Space, or press 1 to 4.</p>
+      <div class="btns" style="justify-content:flex-start"><button class="ghost" id="resetBtn">Reset progress</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div class="bar">
+    <button class="ghost" id="pauseBtn">Pause</button>
+    <span class="tag" id="lvlTag"></span>
+    <div class="dots" id="dots"></div>
+    <span id="combo" hidden></span>
+    <span id="score">0</span>
+    <button class="ghost muteBtn">Sound on</button>
+  </div>
+  <div id="prompt"><div id="ptext"></div><div id="hint" hidden></div></div>
+</div>
+
+<div id="modal" hidden><div class="card" id="mc"></div></div>
+
+<script>
+{
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a*b/gcd(a,b);
+const Y='#ffcf33',E='#3a3383';
+
+// ---------- answers ----------
+const F=(n,d)=>({t:'f',n,d}),M=(w,n,d)=>({t:'m',w,n,d}),P=(n,d,s)=>({t:'p',n,d,s:s||'pie'});
+const val=a=>a.t=='m'?a.w+a.n/a.d:a.n/a.d;
+const key=a=>a.t+(a.w||'')+'_'+a.n+'/'+a.d+(a.s||'');
+function valid(a,improper){
+  if(![a.n,a.d].every(Number.isInteger)||a.n<1||a.d<2)return false;
+  if(a.t=='m')return Number.isInteger(a.w)&&a.w>=1&&a.n<a.d;
+  if(a.t=='p')return a.n<a.d&&a.d<=8;
+  return improper?a.n<=60&&a.d<=60:a.n<a.d;
+}
+function build(correct,cands,k,o={}){
+  const out=[correct],seen=new Set([key(correct)]),vals=[val(correct)];
+  const add=(a,eq)=>{if(out.length>=k||!a||!valid(a,o.improper)||seen.has(key(a))||(o.simplest&&a.t=='f'&&gcd(a.n,a.d)>1))return;const v=val(a);if(!eq&&vals.some(x=>Math.abs(x-v)<1e-9))return;out.push(a);seen.add(key(a));vals.push(v)};
+  (o.allowEq||[]).forEach(a=>add(a,true));
+  shuffle(cands).forEach(a=>add(a,false));
+  for(let g=0;out.length<k&&g<400;g++){
+    const c=correct;
+    if(c.t=='m')add(M(R(1,c.w+3),R(1,c.d-1),c.d));
+    else if(c.t=='p'){const d=Math.max(2,Math.min(12,c.d+R(-1,2)));add(P(R(1,d-1),d,c.s))}
+    else{const d=Math.max(2,c.d+R(-2,3));add(F(o.improper?R(1,d*3):R(1,d-1),d))}
+  }
+  const answers=shuffle(out);
+  return {answers,correct:answers.indexOf(correct)};
+}
+
+// ---------- HTML pictures ----------
+const fr=(n,d)=>`<span class="fr"><b>${n}</b><b>${d}</b></span>`;
+const mx=(w,n,d)=>`<span class="mx"><span>${w}</span>${fr(n,d)}</span>`;
+function svgPie(n,d,sz,anim,delay){
+  delay=delay||0;if(d>12)return '';if(d>8)sz=Math.max(sz,84);
+  const c=sz/2,r=c-2.5,sw=d>8?2:2.6;let p='';
+  if(d==1)p=`<circle cx="${c}" cy="${c}" r="${r}" fill="${n?Y:E}" stroke="#fff" stroke-width="${sw}"/>`;
+  else for(let i=0;i<d;i++){
+    const a0=-Math.PI/2+i*2*Math.PI/d,a1=a0+2*Math.PI/d,on=i<n;
+    p+=`<path d="M${c} ${c}L${(c+r*Math.cos(a0)).toFixed(2)} ${(c+r*Math.sin(a0)).toFixed(2)}A${r} ${r} 0 0 1 ${(c+r*Math.cos(a1)).toFixed(2)} ${(c+r*Math.sin(a1)).toFixed(2)}Z" fill="${on?Y:E}" stroke="#fff" stroke-width="${sw}" stroke-linejoin="round"${on&&anim?` class="sl" style="animation-delay:${(delay+i*.12).toFixed(2)}s"`:''}/>`;
+  }
+  return `<svg class="pie" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true">${p}</svg>`;
+}
+function svgBar(n,d,w,h,anim,delay){
+  delay=delay||0;if(d>12)return '';if(w<d*20+4){h=Math.round(h*(d*20+4)/w);w=d*20+4}
+  const sw=(w-4)/d;let p='';
+  for(let i=0;i<d;i++){const on=i<n;p+=`<rect x="${(2+i*sw).toFixed(2)}" y="2" width="${sw.toFixed(2)}" height="${h-4}" fill="${on?Y:E}" stroke="#fff" stroke-width="2.4"${on&&anim?` class="sl" style="animation-delay:${(delay+i*.12).toFixed(2)}s"`:''}/>`}
+  return `<svg class="bar" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${p}</svg>`;
+}
+const pie=(n,d,sz,anim,delay)=>svgPie(n,d,sz||90,anim,delay);
+const bar=(n,d,w,anim,delay)=>svgBar(n,d,w||170,Math.round((w||170)*.24),anim,delay);
+const pic=(a,sz,anim)=>a.s=='bar'?bar(a.n,a.d,Math.round(sz*1.7),anim):pie(a.n,a.d,sz,anim);
+const toHTML=(a,sz)=>a.t=='f'?fr(a.n,a.d):a.t=='m'?mx(a.w,a.n,a.d):pic(a,sz||64);
+const wholes=(w,d,sz)=>range(1,w).map(()=>pie(d,d,sz)).join('');
+
+// ---------- question generators (one per planet) ----------
+// Each returns {answers, correct, prompt, hint, explain}
+function g1(L,k){ // what a fraction is
+  const d=pick([[2,3,4],[2,3,4,5,6],[3,4,5,6,8]][L]),n=R(1,d-1),s=L==0?pick(['pie','pie','bar']):pick(['pie','bar']);
+  const mis=[[d-n,d],[n,d+1],[n,d-1],[n+1,d],[n-1,d],[n,d+2]];
+  const explain=`<div class="row">${pic(P(n,d,s),110,1)}</div><p>${fr(n,d)} means <b>${n}</b> shaded out of <b>${d}</b> equal parts. The bottom number counts all the parts. The top number counts the shaded ones.</p>`;
+  if(Math.random()<.5){
+    const q=build(P(n,d,s),mis.map(([a,b])=>P(a,b,s)),k);
+    return {...q,prompt:`Blast the picture of ${fr(n,d)}`,hint:`<b>Hint</b> ${d} equal parts in all, ${n} shaded.`,explain};
+  }
+  const q=build(F(n,d),[...mis.map(([a,b])=>F(a,b)),F(n,d-n)],k);
+  return {...q,prompt:`What fraction is shaded? ${pic(P(n,d,s),92)}`,hint:'<b>Hint</b> Count all the parts for the bottom number, then the shaded parts for the top.',explain};
+}
+function g2(L,k){ // equivalent fractions
+  let a,b;do{b=pick(L==0?[2,3,4]:[2,3,4,5,6]);a=R(1,b-1)}while(gcd(a,b)>1);
+  const m=L==0?R(2,3):R(2,Math.max(2,Math.min(5,Math.floor(20/b)))),A=a*m,B=b*m;
+  const down=L==2&&Math.random()<.5;
+  const explain=`<div class="row">${pie(a,b,96,1)}<span class="eq">=</span>${B<=12?pie(A,B,96,1,.4):`<span style="font-size:44px">${fr(A,B)}</span>`}</div><p>${fr(a,b)} and ${fr(A,B)} are the same amount. Multiply the top <b>and</b> the bottom by ${m}: ${a} × ${m} = ${A} and ${b} × ${m} = ${B}.</p>`;
+  if(!down){
+    const q=build(F(A,B),[F(a+m,b+m),F(A,b+m),F(A+1,B),F(A-1,B),F(a,B),F(A,B+1),F(a+1,b+1)],k);
+    return {...q,prompt:`Blast the twin of ${fr(a,b)}<small>A twin is an equal fraction</small>`,hint:`<b>Hint</b> Multiply the top and the bottom by the same number. ${pie(a,b,40)}`,explain};
+  }
+  const q=build(F(a,b),[F(a+1,b),F(a,b+1),F(a+1,b+1),F(Math.max(1,a-1),b),F(A-1,B)],k);
+  return {...q,prompt:`Blast the twin of ${fr(A,B)}<small>Look for a smaller equal fraction</small>`,hint:'<b>Hint</b> Divide the top and bottom by the same number.',explain};
+}
+function g3(L,k){ // comparing
+  let fs=[],mode='d';
+  for(let t=0;t<200;t++){
+    fs=[];mode=L==0?'d':L==1?pick(['d','n']):pick(['x','x','n','d']);
+    if(mode=='d'){const d=R(k+2,12);fs=shuffle(range(1,d-1)).slice(0,k).map(n=>F(n,d))}
+    else if(mode=='n'){const n=R(1,3);fs=shuffle(range(n+1,12)).slice(0,k).map(d=>F(n,d))}
+    else{let g=0;while(fs.length<k&&g++<300){const d=R(2,10),n=R(1,d-1),v=n/d;if(fs.every(f=>Math.abs(val(f)-v)>.06))fs.push(F(n,d))}}
+    if(fs.length==k)break;
+  }
+  const big=Math.random()<.5,vs=fs.map(val),ci=vs.indexOf(big?Math.max(...vs):Math.min(...vs));
+  const tip=mode=='d'?'Same bottom number? The slices are the same size, so the bigger top number wins.':mode=='n'?'Same top number? Fewer slices means bigger slices, so the smaller bottom number is bigger.':'Picture each one as a pie. More of the pie shaded means bigger.';
+  return {answers:fs,correct:ci,
+    prompt:`Blast the <em>${big?'BIGGEST':'SMALLEST'}</em> fraction`,
+    hint:`<b>Hint</b> ${tip}`,
+    explain:`<div class="row">${fs.map((f,i)=>`<span class="opt${i==ci?' hl':''}">${pie(f.n,f.d,84,1)}${fr(f.n,f.d)}</span>`).join('')}</div><p>${tip}</p>`};
+}
+function g4(L,k){ // simplifying
+  let a,b,m;
+  do{do{b=R(2,[5,8,8][L]);a=R(1,b-1)}while(gcd(a,b)>1);m=L==0?2:L==1?R(2,4):pick([2,3,4,6])}while(b*m>24);
+  const A=a*m,B=b*m,partial=[];
+  for(let j=2;j<m;j++)if(m%j==0)partial.push(F(A/j,B/j));
+  const q=build(F(a,b),[F(a,B),F(A,b),F(a+1,b),F(a,b+1),F(Math.max(1,a-1),b),F(a+1,b+1)],k,{allowEq:L==2?partial:[]});
+  return {...q,prompt:`Crunch ${fr(A,B)} into simplest form`,
+    hint:`<b>Hint</b> Find a number that goes into the top and the bottom. Try ${m%2==0?2:m}!`,
+    explain:`<div class="row">${B<=12?pie(A,B,96,1):`<span style="font-size:44px">${fr(A,B)}</span>`}<span class="eq">=</span>${pie(a,b,96,1,.4)}</div><p>${m} goes into both ${A} and ${B}. ${A} ÷ ${m} = ${a} and ${B} ÷ ${m} = ${b}, so ${fr(A,B)} = ${fr(a,b)}. Nothing bigger than 1 goes into both ${a} and ${b}, so it's fully crunched.</p>`};
+}
+function g5(L,k){ // add and subtract, same bottoms
+  const d=R(4,[8,10,12][L]),op=L==0?'+':pick(['+','−']);
+  let a,b,n;
+  if(op=='+'){a=R(1,d-2);b=R(1,d-1-a);n=a+b}else{a=R(2,d-1);b=R(1,a-1);n=a-b}
+  const c=op=='+'?[F(a+b,d+d),F(n+1,d),F(n-1,d),F(n,d+1),F(a*b,d),F(n+2,d)]:[F(a+b,d),F(n+1,d),F(n-1,d),F(n+2,d),F(n,d+1)];
+  const q=build(F(n,d),c,k);
+  return {...q,prompt:`${fr(a,d)} ${op} ${fr(b,d)} = ?`,
+    hint:`<b>Hint</b> Same bottoms! ${op=='+'?'Add':'Subtract'} the tops and keep the bottom. ${d<=8?pie(a,d,40)+op+pie(b,d,40):''}`,
+    explain:`<div class="row">${pie(a,d,80,1)}<span class="eq">${op}</span>${pie(b,d,80,1,.3)}<span class="eq">=</span>${pie(n,d,80,1,.6)}</div><p>The bottoms already match, so the slices are the same size. ${a} ${op} ${b} = ${n} on top, and the bottom stays ${d}. Never ${op=='+'?'add':'subtract'} the bottoms!</p>`};
+}
+function g6(L,k){ // add and subtract, different bottoms
+  const p0=[[2,4],[3,6],[2,8],[4,8],[2,6],[3,9],[5,10]],p1=p0.concat([[2,3],[3,4],[2,5],[4,6],[3,5],[4,10],[6,8]]);
+  let d1,d2,a,c,op,Lc,A,C,t;
+  for(let g=0;g<500;g++){
+    [d1,d2]=L==0?pick(p0):L==1?pick(p1):[pick([2,3,4,5,6,8,10]),pick([2,3,4,5,6,8,10,12])];
+    if(d1==d2)continue;if(Math.random()<.5)[d1,d2]=[d2,d1];
+    Lc=lcm(d1,d2);if(Lc>24)continue;
+    op=L==0?'+':pick(['+','−']);a=R(1,d1-1);c=R(1,d2-1);
+    if(gcd(a,d1)>1||gcd(c,d2)>1)continue;
+    A=a*Lc/d1;C=c*Lc/d2;t=op=='+'?A+C:A-C;
+    if(t>0&&t<Lc)break;
+  }
+  const g=gcd(t,Lc),num=t/g,den=Lc/g;
+  const cands=[F(num+1,den),F(Math.max(1,num-1),den),F(num,den+1),F(t+1,Lc),F(t-1,Lc)];
+  if(op=='+')cands.push(F(a+c,d1+d2),F(a+c,Math.max(d1,d2)));else cands.push(F(Math.abs(a-c),Math.abs(d1-d2)),F(Math.abs(a-c),Math.max(d1,d2)));
+  const q=build(F(num,den),cands,k,{simplest:true});
+  return {...q,prompt:`${fr(a,d1)} ${op} ${fr(c,d2)} = ?<small>Answers are in simplest form</small>`,
+    hint:`<b>Hint</b> Make the bottoms match first. ${d1} and ${d2} both fit into ${Lc}.`,
+    explain:`<p>The bottoms don't match, so change both to ${Lc}:</p><div class="row">${fr(a,d1)}<span class="eq">=</span>${fr(A,Lc)}<span style="width:18px"></span>${fr(c,d2)}<span class="eq">=</span>${fr(C,Lc)}</div>${Lc<=12?`<div class="row">${pie(A,Lc,84,1)}<span class="eq">${op}</span>${pie(C,Lc,84,1,.3)}<span class="eq">=</span>${pie(t,Lc,84,1,.6)}</div>`:''}<p>${A} ${op} ${C} = ${t}, so it's ${fr(t,Lc)}${g>1?`, which crunches to ${fr(num,den)}`:''}.</p>`};
+}
+function g7(L,k){ // multiplying
+  const kind=L==0?'w':L==1?'f':pick(['w','f']);
+  if(kind=='w'){
+    let w,a,b;do{w=R(2,L==0?3:5);b=R(2,L==0?5:8);a=R(1,b-1)}while(gcd(a,b)>1||w*a>=3*b);
+    const n=w*a,simp=L==2,g=simp?gcd(n,b):1,cor=F(n/g,b/g);
+    const q=build(cor,[F(n,w*b),F(a+w,b),F(n+1,b),F(n-1,b),F(a,w*b),F(n,b+w)],k,{improper:true,simplest:simp});
+    return {...q,prompt:`${w} × ${fr(a,b)} = ?${simp?'<small>Answers are in simplest form</small>':''}`,
+      hint:`<b>Hint</b> ${w} groups of ${fr(a,b)}: multiply the top by ${w}, keep the bottom.`,
+      explain:`<div class="row">${range(1,w).map((_,i)=>pie(a,b,58,1,i*.25)).join('<span class="eq">+</span>')}</div><p>${w} × ${fr(a,b)} means ${w} groups of ${fr(a,b)}. ${w} × ${a} = ${n} on top, the bottom stays ${b}: ${fr(n,b)}${g>1?` = ${fr(cor.n,cor.d)}`:''}.</p>`};
+  }
+  let a,b,c,d;do{b=R(2,L==1?5:6);d=R(2,L==1?5:6);a=R(1,b-1);c=R(1,d-1)}while(b*d>36);
+  const n=a*c,den=b*d,simp=L==2,g=simp?gcd(n,den):1,cor=F(n/g,den/g);
+  const q=build(cor,[F(a+c,b+d),F(n,b+d),F(a+c,den),F(a*d,b*c),F(n+1,den),F(Math.max(1,n-1),den)],k,{simplest:simp});
+  return {...q,prompt:`${fr(a,b)} × ${fr(c,d)} = ?${simp?'<small>Answers are in simplest form</small>':''}`,
+    hint:'<b>Hint</b> Top times top, bottom times bottom. No matching needed!',
+    explain:`<div class="row">${bar(c,d,150,1)}<span class="eq">→</span>${den<=12?bar(n,den,150,1,.5):`<span style="font-size:44px">${fr(n,den)}</span>`}</div><p>${fr(a,b)} × ${fr(c,d)} means ${fr(a,b)} <b>of</b> ${fr(c,d)}. Multiply the tops: ${a} × ${c} = ${n}. Multiply the bottoms: ${b} × ${d} = ${den}. So it's ${fr(n,den)}${g>1?`, which crunches to ${fr(cor.n,cor.d)}`:''}.</p>`};
+}
+function g8(L,k){ // mixed numbers
+  const d=R(2,[4,6,10][L]),w=R(1,[2,3,4][L]),n=R(1,d-1),N=w*d+n,toMixed=L==0||Math.random()<.5;
+  const pics=`<div class="row">${wholes(w,d,64)}<span class="eq">+</span>${pie(n,d,64,1)}</div>`;
+  if(toMixed){
+    const q=build(M(w,n,d),[M(w+1,n,d),M(w-1,n,d),M(w,d-n,d),M(w,n+1,d),M(w,n-1,d),M(n,w,d)],k);
+    return {...q,prompt:`Turn ${fr(N,d)} into a mixed number`,
+      hint:`<b>Hint</b> How many groups of ${d} fit in ${N}? That's the whole number. The leftover goes on top.`,
+      explain:`${pics}<p>${N} ÷ ${d} = ${w} with ${n} left over. That's ${w} whole${w>1?'s':''} and ${fr(n,d)} more, so ${fr(N,d)} = ${mx(w,n,d)}.</p>`};
+  }
+  const q=build(F(N,d),[F(w+n,d),F(N+1,d),F(N-1,d),F(N,d+1),F(w*d,d),F(n*d+w,d)],k,{improper:true});
+  return {...q,prompt:`Turn ${mx(w,n,d)} into an improper fraction`,
+    hint:'<b>Hint</b> Whole number times the bottom, then add the top.',
+    explain:`${pics}<p>${w} whole${w>1?'s':''} = ${w} × ${d} = ${w*d} parts. Add the ${n} extra: ${w*d} + ${n} = ${N}. Keep the bottom, so ${mx(w,n,d)} = ${fr(N,d)}.</p>`};
+}
+
+// ---------- planets and lessons ----------
+const WORLDS=[
+ {name:'Slice Station',cn:'What a fraction is',col:'#ffcf33',gen:g1,lesson:[
+  {t:'A fraction is part of a whole',b:`<div class="row">${pie(1,1,110)}<span class="eq">→</span>${pie(4,4,110,1)}</div><p>Take one whole pizza and cut it into <b>equal</b> slices. Each slice is a fraction of the pizza.</p>`},
+  {t:'Bottom number, top number',b:`<div class="row">${pie(3,4,120,1)}<span style="font-size:58px">${fr(3,4)}</span></div><p>The <b>bottom</b> number (4) says how many equal parts the whole is cut into. The <b>top</b> number (3) says how many parts we have.</p>`},
+  {t:'Bars work the same way',b:`<div class="row">${bar(2,5,240,1)}</div><p>This bar is cut into 5 equal parts and 2 are shaded, so it shows ${fr(2,5)}. Pies, bars, pizzas: same idea.</p>`},
+  {t:'Your mission, pilot',b:`<div class="row">${pie(1,2,70)}${pie(1,3,70)}${pie(2,3,70)}</div><p>Asteroids carry answers. Tap the lane with the right one to fly there and fire (or use the arrow keys and Space). Get 8 of 10 right to clear a run!</p>`}]},
+ {name:'Twin Moons',cn:'Equivalent fractions',col:'#39d5ff',gen:g2,lesson:[
+  {t:'Same amount, different slices',b:`<div class="row">${pie(1,2,86,1)}<span class="eq">=</span>${pie(2,4,86,1,.4)}<span class="eq">=</span>${pie(4,8,86,1,.8)}</div><p>${fr(1,2)}, ${fr(2,4)} and ${fr(4,8)} cover exactly the same amount. They're twins: equivalent fractions.</p>`},
+  {t:'The twin trick',b:`<div class="row" style="font-size:42px">${fr(2,3)}<span class="eq">→</span>${fr('2 × 2','3 × 2')}<span class="eq">→</span>${fr(4,6)}</div><p>Multiply the top <b>and</b> the bottom by the same number and you get a twin.</p>`},
+  {t:'Watch out!',b:`<div class="row">${pie(1,2,90)}<span class="eq">≠</span>${pie(2,3,90)}</div><p>Adding 1 to the top and bottom of ${fr(1,2)} gives ${fr(2,3)}, which is a different size. Only multiplying (or dividing) makes twins.</p>`}]},
+ {name:'Big Dipper',cn:'Comparing fractions',col:'#ff5fa2',gen:g3,lesson:[
+  {t:'Same bottoms',b:`<div class="row"><span class="opt">${pie(2,5,90,1)}${fr(2,5)}</span><span class="opt hl">${pie(4,5,90,1,.3)}${fr(4,5)}</span></div><p>When the bottoms match, the slices are the same size. More slices wins: ${fr(4,5)} is bigger.</p>`},
+  {t:'Same tops',b:`<div class="row"><span class="opt hl">${pie(1,3,90,1)}${fr(1,3)}</span><span class="opt">${pie(1,8,90,1,.3)}${fr(1,8)}</span></div><p>When the tops match, look at the bottoms. Cutting into fewer pieces makes bigger pieces, so ${fr(1,3)} beats ${fr(1,8)}!</p>`},
+  {t:'Everything different?',b:`<div class="row"><span class="opt hl">${pie(2,3,90,1)}${fr(2,3)}</span><span class="opt">${pie(3,5,90,1,.3)}${fr(3,5)}</span></div><p>Picture both as pies. ${fr(2,3)} covers a bit more than ${fr(3,5)}. More shaded means bigger.</p>`}]},
+ {name:'Crunch Comet',cn:'Simplifying fractions',col:'#5cf2a0',gen:g4,lesson:[
+  {t:'Crunch it down',b:`<div class="row">${pie(6,8,96,1)}<span class="eq">=</span>${pie(3,4,96,1,.6)}</div><p>Divide the top and the bottom by the same number. 6 ÷ 2 = 3 and 8 ÷ 2 = 4, so ${fr(6,8)} = ${fr(3,4)}.</p>`},
+  {t:'Keep crunching',b:`<div class="row" style="font-size:40px">${fr(8,12)}<span class="eq">→</span>${fr(4,6)}<span class="eq">→</span>${fr(2,3)}</div><p>If a number still goes into both, crunch again. You're done when only 1 goes into both. That's <b>simplest form</b>.</p>`},
+  {t:'Pro tip',b:`<div class="row">${pie(9,12,96,1)}<span class="eq">=</span>${pie(3,4,96,1,.6)}</div><p>Try dividing by 2, then 3, then 5. ${fr(9,12)}: 2 doesn't fit 9, but 3 fits both, giving ${fr(3,4)}.</p>`}]},
+ {name:'Matchbox Nebula',cn:'Adding and subtracting, same bottoms',col:'#ff8a3d',gen:g5,lesson:[
+  {t:'Same bottoms? Easy!',b:`<div class="row">${pie(2,7,80,1)}<span class="eq">+</span>${pie(3,7,80,1,.3)}<span class="eq">=</span>${pie(5,7,80,1,.7)}</div><p>${fr(2,7)} + ${fr(3,7)} = ${fr(5,7)}. Add the tops. Keep the bottom.</p>`},
+  {t:'Never add the bottoms',b:`<div class="row">${pie(5,7,110,1)}<span class="eq">≠</span><span style="font-size:52px">${fr(5,14)}</span></div><p>The answer is not ${fr(5,14)}. You still have sevenths, just more of them!</p>`},
+  {t:'Taking away',b:`<div class="row">${pie(5,6,80,1)}<span class="eq">−</span>${pie(2,6,80,1,.3)}<span class="eq">=</span>${pie(3,6,80,1,.7)}</div><p>${fr(5,6)} − ${fr(2,6)} = ${fr(3,6)}. Subtract the tops. Keep the bottom.</p>`}]},
+ {name:'Mixmatch Rings',cn:'Adding and subtracting, different bottoms',col:'#a98bff',gen:g6,lesson:[
+  {t:'Different slice sizes',b:`<div class="row">${pie(1,2,90,1)}<span class="eq">+</span>${pie(1,4,90,1,.3)}</div><p>Halves and quarters are different-sized slices, so we can't just add the tops yet.</p>`},
+  {t:'Make them match',b:`<div class="row">${pie(2,4,80,1)}<span class="eq">+</span>${pie(1,4,80,1,.3)}<span class="eq">=</span>${pie(3,4,80,1,.6)}</div><p>Use the twin trick: ${fr(1,2)} = ${fr(2,4)}. Now both are quarters: ${fr(2,4)} + ${fr(1,4)} = ${fr(3,4)}.</p>`},
+  {t:'Find a bottom both fit',b:`<div class="row" style="font-size:36px">${fr(1,3)} + ${fr(1,4)}<span class="eq">→</span>${fr(4,12)} + ${fr(3,12)} = ${fr(7,12)}</div><p>3 and 4 both fit into 12. Change each fraction to twelfths, then add the tops.</p>`}]},
+ {name:'Times Tunnel',cn:'Multiplying fractions',col:'#ff5f5f',gen:g7,lesson:[
+  {t:'Groups of fractions',b:`<div class="row">${pie(1,4,70,1)}<span class="eq">+</span>${pie(1,4,70,1,.3)}<span class="eq">+</span>${pie(1,4,70,1,.6)}<span class="eq">=</span>${pie(3,4,70,1,.9)}</div><p>3 × ${fr(1,4)} means three groups of ${fr(1,4)}. Multiply the top by 3 and keep the bottom: ${fr(3,4)}.</p>`},
+  {t:'A fraction OF a fraction',b:`<div class="row">${bar(1,3,200,1)}</div><div class="row">${bar(1,6,200,1,.6)}</div><p>${fr(1,2)} × ${fr(1,3)} means half of a third. Cut a third in half and you get ${fr(1,6)}.</p>`},
+  {t:'The times rule',b:`<div class="row" style="font-size:38px">${fr(2,3)} × ${fr(3,4)} = ${fr('2 × 3','3 × 4')} = ${fr(6,12)}</div><p>Top times top, bottom times bottom. Unlike adding, the bottoms don't need to match!</p>`}]},
+ {name:'Whole Lotta Planet',cn:'Mixed numbers and improper fractions',col:'#7cf0ff',gen:g8,lesson:[
+  {t:'More than one whole',b:`<div class="row">${pie(4,4,86,1)}<span class="eq">+</span>${pie(3,4,86,1,.6)}</div><p>${fr(7,4)} is 7 quarters. 4 quarters make one whole pie, and 3 quarters are left over.</p>`},
+  {t:'Mixed numbers',b:`<div class="row" style="font-size:44px">${fr(7,4)}<span class="eq">=</span>${mx(1,3,4)}</div><p>A mixed number is a whole number and a fraction together: one whole and ${fr(3,4)}.</p>`},
+  {t:'Going back',b:`<div class="row">${pie(3,3,70)}${pie(3,3,70)}<span class="eq">+</span>${pie(1,3,70,1)}</div><p>${mx(2,1,3)}: 2 wholes is 2 × 3 = 6 thirds, plus 1 more makes 7. So ${mx(2,1,3)} = ${fr(7,3)}.</p>`}]}
+];
+const LV=['Cadet','Pilot','Ace'],LVD=['Big hints, slow asteroids','Hints come late, faster','No hints, top speed'];
+const K=[3,4,4],DUR=[12,9,6.5],BPM=[124,136,150],N=10,MASTER=8;
+const RANKS=[[0,'Space Cadet'],[2000,'Pilot'],[6000,'Captain'],[15000,'Commander'],[30000,'Admiral'],[60000,'Galaxy Legend']];
+// GEN-END
+
+// ---------- saved progress ----------
+const KEY='slice-squadron-v1';
+function load(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!s||typeof s!='object')s={};
+  const st=Array.isArray(s.stars)?s.stars:[];
+  s.stars=WORLDS.map((_,i)=>[0,1,2].map(j=>+(st[i]&&st[i][j])||0));
+  s.seen=Array.isArray(s.seen)?s.seen:[];
+  s.muted=!!s.muted;s.xp=+s.xp||0;s.days=+s.days||0;s.day=typeof s.day=='string'?s.day:'';s.best=+s.best||0;
+  return s;
+}
+const S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const rank=xp=>{let r=RANKS[0][1];for(const [x,n] of RANKS)if(xp>=x)r=n;return r};
+const nextRank=xp=>RANKS.find(r=>r[0]>xp);
+const worldOpen=w=>w==0||S.stars[w-1][2]>0;
+const levelOpen=(w,l)=>worldOpen(w)&&(l==0||S.stars[w][l-1]>0);
+function nextUp(){for(let w=0;w<WORLDS.length;w++){if(!worldOpen(w))break;for(let l=0;l<3;l++)if(!S.stars[w][l])return [w,l]}return null}
+
+// ---------- sound: original chiptune + effects ----------
+const LEAD=[76,0,74,76,79,76,74,72, 72,0,74,72,69,72,74,0, 79,0,77,76,74,76,79,81, 79,0,76,74,71,74,0,0,
+            81,0,79,76,81,79,76,74, 77,76,74,72,74,0,72,69, 72,74,76,79,76,74,72,74, 71,0,68,71,76,0,0,0];
+const BASS=[45,41,48,43,45,41,48,40];
+const A={ctx:null,on:false,bpm:112,step:0,nt:0};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function aInit(){
+  if(A.ctx)return;
+  try{A.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const c=A.ctx;A.m=c.createGain();A.m.gain.value=S.muted?0:.9;A.m.connect(c.destination);
+  A.mu=c.createGain();A.mu.gain.value=.5;A.mu.connect(A.m);A.fx=c.createGain();A.fx.gain.value=.8;A.fx.connect(A.m);
+  const b=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;A.nb=b;
+}
+function osc(type,f0,f1,t,dur,vol,dest){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.03)}
+function noise(t,dur,vol,ft,f,dest){const c=A.ctx,s=c.createBufferSource(),bq=c.createBiquadFilter(),g=c.createGain();s.buffer=A.nb;bq.type=ft;bq.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bq);bq.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.03)}
+function playStep(s,t){
+  const e=30/A.bpm,bar=s>>3,i=s&7,n=LEAD[s],r=BASS[bar];
+  if(n){osc('square',hz(n),0,t,e*.9,.08,A.mu);osc('triangle',hz(n+12),0,t,e*.5,.04,A.mu)}
+  osc('triangle',hz(i%2?r+12:r),0,t,e*.85,.24,A.mu);
+  if(i==0||i==4)osc('sine',150,40,t,.14,.6,A.mu);
+  if(i==2||i==6)noise(t,.12,.22,'highpass',1800,A.mu);
+  noise(t,.035,.06,'highpass',7000,A.mu);
+}
+function sched(){const c=A.ctx;if(A.nt<c.currentTime-.2)A.nt=c.currentTime+.05;while(A.nt<c.currentTime+.15){playStep(A.step,A.nt);A.nt+=30/A.bpm;A.step=(A.step+1)%64}}
+function aStart(){aInit();if(!A.ctx)return;if(A.ctx.state=='suspended')A.ctx.resume();if(A.on)return;A.on=true;A.step=0;A.nt=A.ctx.currentTime+.06;setInterval(sched,25)}
+function sfx(n){
+  if(!A.ctx)return;const t=A.ctx.currentTime+.01,f=A.fx;
+  try{
+    if(n=='laser')osc('square',1100,180,t,.13,.1,f);
+    if(n=='boom'){noise(t,.4,.45,'lowpass',900,f);osc('sine',120,40,t,.3,.35,f)}
+    if(n=='good')[84,88,91].forEach((m,i)=>osc('square',hz(m),0,t+i*.07,.12,.1,f));
+    if(n=='bad')osc('sawtooth',220,110,t,.35,.1,f);
+    if(n=='win')[72,76,79,84,88,91,96].forEach((m,i)=>osc('square',hz(m),0,t+i*.09,.16,.09,f));
+    if(n=='tick')osc('square',hz(96),0,t,.04,.04,f);
+  }catch(e){}
+}
+function setMute(m){S.muted=m;save();if(A.ctx)A.m.gain.setValueAtTime(m?0:.9,A.ctx.currentTime);document.querySelectorAll('.muteBtn').forEach(b=>b.textContent=m?'Sound off':'Sound on')}
+
+// ---------- canvas world ----------
+const cv=$('#cv'),cx=cv.getContext('2d');
+let W=0,H=0,DPR=1,bg=null,state='map',G=null,now=0;
+const stars=[],parts=[],pops=[],bullets=[],ship={x:0,tx:0};
+for(let i=0;i<140;i++)stars.push({x:Math.random(),y:Math.random(),z:.25+Math.random()*.75});
+function makeBg(){
+  bg=document.createElement('canvas');bg.width=W*DPR;bg.height=H*DPR;const b=bg.getContext('2d');b.scale(DPR,DPR);
+  const gr=b.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#080622');gr.addColorStop(.6,'#1a0f45');gr.addColorStop(1,'#2b0f52');b.fillStyle=gr;b.fillRect(0,0,W,H);
+  [[.15,.3,'rgba(255,95,162,.2)'],[.85,.18,'rgba(57,213,255,.16)'],[.55,.75,'rgba(169,139,255,.18)']].forEach(([x,y,c])=>{const r=Math.max(W,H)*.5,g=b.createRadialGradient(x*W,y*H,0,x*W,y*H,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=g;b.fillRect(0,0,W,H)});
+  const pr=Math.min(W,H)*.42,px=W*.94,py=H*1.02,pg=b.createRadialGradient(px-pr*.4,py-pr*.5,pr*.1,px,py,pr);pg.addColorStop(0,'#ffb46b');pg.addColorStop(.6,'#c43d77');pg.addColorStop(1,'#3d1150');
+  b.fillStyle=pg;b.beginPath();b.arc(px,py,pr,0,7);b.fill();
+  b.strokeStyle='rgba(255,207,51,.35)';b.lineWidth=4;b.beginPath();b.ellipse(px,py,pr*1.5,pr*.28,-.25,Math.PI,2*Math.PI);b.stroke();
+}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);makeBg();if(G)G.top=$('#hud').getBoundingClientRect().bottom}
+const shipY=()=>H-78;
+function geom(){const k=G.k,lw=W/k,r=Math.min(lw*.45,92,H*.13);return {k,lw,r,sy:G.top+r+8,ey:shipY()-46,lx:i=>lw*(i+.5)}}
+const rockY=(r,g)=>g.sy+Math.min(1.1,G.t/G.dur)*(g.ey-g.sy)-r.off*g.r;
+
+function explode(x,y,col,n){for(let i=0;i<(n||30);i++){const a=Math.random()*7,s=80+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.6+Math.random()*.5,c:pick([col,'#fff',Y])})}}
+function confetti(){const cs=[Y,'#39d5ff','#ff5fa2','#5cf2a0','#ff8a3d','#a98bff'];for(let i=0;i<160;i++)parts.push({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*80,vy:120+Math.random()*200,life:3+Math.random()*2,c:pick(cs),sq:1,rot:Math.random()*6})}
+function popup(x,y,txt,col,size){pops.push({x,y,txt,col:col||Y,size:size||26,life:1.1})}
+
+function cFrac(x,y,n,d,fs){
+  cx.font=`800 ${fs}px "Baloo 2",system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';
+  cx.fillText(n,x,y-fs*.5);cx.fillText(d,x,y+fs*.62);
+  const w=Math.max(cx.measureText(String(n)).width,cx.measureText(String(d)).width)+fs*.3;cx.fillRect(x-w/2,y-fs*.02,w,Math.max(2,fs*.1));
+}
+function cPie(x,y,r,n,d){cx.lineWidth=d>6?2:2.6;cx.strokeStyle='#fff';for(let i=0;i<d;i++){const a0=-Math.PI/2+i*2*Math.PI/d,a1=a0+2*Math.PI/d;cx.beginPath();cx.moveTo(x,y);cx.arc(x,y,r,a0,a1);cx.closePath();cx.fillStyle=i<n?Y:E;cx.fill();cx.stroke()}}
+function cBar(x,y,w,h,n,d){const sw=w/d;cx.fillStyle='rgba(14,10,52,.95)';cx.fillRect(x-w/2-6,y-h/2-6,w+12,h+12);cx.lineWidth=2.4;cx.strokeStyle='#fff';for(let i=0;i<d;i++){cx.fillStyle=i<n?Y:E;cx.fillRect(x-w/2+i*sw,y-h/2,sw,h);cx.strokeRect(x-w/2+i*sw,y-h/2,sw,h)}}
+function drawAns(a,r){
+  if(a.t=='p'){if(a.s=='bar')cBar(0,0,r*1.85,r*.62,a.n,a.d);else cPie(0,0,r*.88,a.n,a.d);return}
+  const dg=Math.max(String(a.n).length,String(a.d).length);
+  if(a.t=='f')return cFrac(0,0,a.n,a.d,r*(dg>1?.4:.48));
+  const fs=r*(dg>1?.34:.4);cx.font=`800 ${fs*1.5}px "Baloo 2",system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';cx.fillText(a.w,-fs*.6,fs*.08);cFrac(fs*.55,0,a.n,a.d,fs);
+}
+function drawRock(rk,g){
+  const y=rockY(rk,g),r=g.r;cx.save();cx.globalAlpha=rk.alpha;cx.translate(rk.x,y);
+  cx.save();cx.rotate(rk.rot);cx.beginPath();rk.shape.forEach((s,i)=>{const a=i/rk.shape.length*Math.PI*2;cx[i?'lineTo':'moveTo'](Math.cos(a)*r*s,Math.sin(a)*r*s)});cx.closePath();
+  const rg=cx.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r*1.1);rg.addColorStop(0,`hsl(${rk.h},45%,62%)`);rg.addColorStop(1,`hsl(${rk.h},40%,26%)`);cx.fillStyle=rg;cx.fill();
+  cx.fillStyle='rgba(0,0,0,.22)';rk.cr.forEach(c=>{cx.beginPath();cx.arc(c[0]*r,c[1]*r,c[2]*r,0,7);cx.fill()});cx.restore();
+  cx.beginPath();cx.arc(0,0,r*.8,0,7);cx.fillStyle='rgba(14,10,52,.93)';cx.fill();
+  cx.lineWidth=3;cx.strokeStyle=rk.reveal?'#5cf2a0':'rgba(57,213,255,.7)';cx.stroke();
+  if(rk.reveal){cx.lineWidth=6;cx.strokeStyle=`rgba(92,242,160,${.4+.3*Math.sin(now*10)})`;cx.beginPath();cx.arc(0,0,r*1.05,0,7);cx.stroke()}
+  drawAns(rk.a,r*.82);cx.restore();
+}
+function drawShip(x,y){
+  cx.save();cx.translate(x,y);const f=10+Math.sin(now*40)*4;
+  cx.fillStyle='#ff8a3d';cx.beginPath();cx.moveTo(-9,22);cx.quadraticCurveTo(0,24+f*2.2,9,22);cx.fill();
+  cx.fillStyle='#ffe066';cx.beginPath();cx.moveTo(-5,22);cx.quadraticCurveTo(0,22+f*1.3,5,22);cx.fill();
+  cx.fillStyle='#ff5fa2';cx.strokeStyle='#1a1240';cx.lineWidth=3;
+  [-1,1].forEach(s=>{cx.beginPath();cx.moveTo(s*12,0);cx.lineTo(s*32,24);cx.lineTo(s*11,20);cx.closePath();cx.fill();cx.stroke()});
+  cx.fillStyle='#eef5ff';cx.beginPath();cx.moveTo(0,-36);cx.bezierCurveTo(19,-22,17,10,12,24);cx.lineTo(-12,24);cx.bezierCurveTo(-17,10,-19,-22,0,-36);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#39d5ff';cx.fillRect(-14,9,28,6);cx.strokeRect(-14,9,28,6);
+  cx.fillStyle='#1a1240';cx.beginPath();cx.arc(0,-10,9,0,7);cx.fill();cx.fillStyle='#7fe8ff';cx.beginPath();cx.arc(-2.5,-12.5,4,0,7);cx.fill();
+  cx.restore();
+}
+
+function update(dt){
+  const sp=state=='play'&&G?1+G.l*.5+G.qi*.04:.5;
+  stars.forEach(s=>{s.y+=s.z*sp*dt*.12;if(s.y>1){s.y=0;s.x=Math.random()}});
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.sq){p.vx*=.97;p.vy*=.97}else p.rot+=dt*6;p.life-=dt;if(p.life<=0||p.y>H+30)parts.splice(i,1)}
+  for(let i=pops.length-1;i>=0;i--){pops[i].y-=50*dt;pops[i].life-=dt;if(pops[i].life<=0)pops.splice(i,1)}
+  if(state=='play'&&G)tick(dt);
+}
+function draw(){
+  cx.drawImage(bg,0,0,W,H);
+  stars.forEach(s=>{cx.fillStyle=`rgba(255,255,255,${.35+s.z*.6})`;const r=s.z*1.8;cx.fillRect(s.x*W,s.y*H,r,r*(state=='play'?1+s.z*3:1))});
+  if(G&&state!='map'){
+    const g=geom();
+    cx.strokeStyle='rgba(255,255,255,.07)';cx.lineWidth=2;cx.setLineDash([8,10]);
+    for(let i=1;i<g.k;i++){cx.beginPath();cx.moveTo(g.lw*i,g.sy-g.r);cx.lineTo(g.lw*i,H);cx.stroke()}
+    cx.setLineDash([]);cx.font='800 14px "Baloo 2",system-ui';cx.textAlign='center';cx.fillStyle='rgba(255,255,255,.28)';
+    for(let i=0;i<g.k;i++)cx.fillText(i+1,g.lx(i),H-14);
+    G.rocks.forEach(rk=>{if(rk.alpha>0)drawRock(rk,g)});
+    cx.fillStyle='#ffe066';cx.shadowColor='#ffcf33';cx.shadowBlur=12;bullets.forEach(b=>{cx.fillRect(b.x-3,b.y-12,6,22)});cx.shadowBlur=0;
+    drawShip(ship.x,shipY());
+  }
+  parts.forEach(p=>{cx.globalAlpha=Math.min(1,p.life*2);cx.fillStyle=p.c;if(p.sq){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillRect(-5,-3,10,6);cx.restore()}else cx.fillRect(p.x-2.5,p.y-2.5,5,5)});cx.globalAlpha=1;
+  pops.forEach(p=>{cx.globalAlpha=Math.min(1,p.life*2);cx.font=`800 ${p.size}px "Baloo 2",system-ui`;cx.textAlign='center';cx.lineWidth=5;cx.strokeStyle='#1a1240';cx.strokeText(p.txt,p.x,p.y);cx.fillStyle=p.col;cx.fillText(p.txt,p.x,p.y)});cx.globalAlpha=1;
+}
+let last=performance.now();
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;now+=dt;update(dt);draw();requestAnimationFrame(frame)}
+
+// ---------- game logic ----------
+function startLevel(w,l){
+  aStart();state='play';hideModal();$('#map').hidden=true;$('#hud').hidden=false;
+  G={w,l,k:w==0?3:K[l],qi:0,res:[],score:0,streak:0,best:0,rocks:[],coach:(l==0&&!S.stars[w][0])?3:0,top:0};
+  $('#lvlTag').textContent=`${WORLDS[w].name} · ${LV[l]}`;
+  ship.x=W/2;G.lane=Math.floor(G.k/2);bullets.length=0;updateHud();nextQuestion();
+}
+function nextQuestion(){
+  if(G.qi>=N)return endLevel();
+  const q=WORLDS[G.w].gen(G.l,G.k);
+  Object.assign(G,{q,t:0,dur:Math.max(4.5,DUR[G.l]-G.qi*.2),resolved:false,nextAt:0,explainAt:0,why:'',hintOn:false,fireQ:false});
+  A.bpm=BPM[G.l]+G.qi*2;
+  $('#ptext').innerHTML=q.prompt;$('#hint').innerHTML=q.hint||'';$('#hint').hidden=!(G.l==0&&q.hint);G.hintOn=!$('#hint').hidden;
+  G.top=$('#hud').getBoundingClientRect().bottom;
+  const g=geom();
+  G.rocks=q.answers.map((a,i)=>({a,i,ok:i==q.correct,x:g.lx(i),off:Math.random()*.6,alpha:1,h:R(250,330),rot:Math.random()*6,
+    shape:range(1,11).map(()=>.86+Math.random()*.2),cr:range(1,3).map(()=>[(Math.random()-.5)*1.1,(Math.random()-.5)*1.1,.08+Math.random()*.1])}));
+  updateHud();
+}
+function tick(dt){
+  const g=geom();G.rocks.forEach(r=>r.x=g.lx(r.i));
+  const tx=g.lx(G.lane);ship.x+=(tx-ship.x)*Math.min(1,dt*16);
+  if(G.fireQ&&Math.abs(ship.x-tx)<10){G.fireQ=false;shoot()}
+  for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.y-=1300*dt;if(b.y<-20){bullets.splice(i,1);continue}
+    if(!G.resolved)for(const rk of G.rocks){if(rk.alpha<1)continue;const y=rockY(rk,g);if(Math.abs(b.x-rk.x)<g.r*.9&&b.y<y+g.r*.7&&b.y>y-g.r*1.5){bullets.splice(i,1);hit(rk,y,g);break}}}
+  if(!G.resolved){
+    G.t+=dt;
+    if(G.l==1&&!G.hintOn&&G.q.hint&&G.t/G.dur>.45){G.hintOn=true;$('#hint').hidden=false}
+    const c=G.rocks[G.q.correct];if(rockY(c,g)>=g.ey-g.r*.2){G.resolved=true;G.why='miss';c.reveal=true;record(false);G.rocks.forEach(r=>{if(!r.ok)r.fade=1});sfx('bad');G.explainAt=now+.4}
+  }
+  G.rocks.forEach(r=>{if(r.fade)r.alpha=Math.max(0,r.alpha-dt*2.5)});
+  if(G.explainAt&&now>=G.explainAt){G.explainAt=0;showExplain()}
+  if(G.nextAt&&now>=G.nextAt){G.nextAt=0;nextQuestion()}
+}
+function shoot(){const g=geom();bullets.push({x:g.lx(G.lane),y:shipY()-38});sfx('laser')}
+function laneFire(l){if(state!='play'||!G)return;G.lane=Math.max(0,Math.min(G.k-1,l));G.fireQ=true}
+function hit(rk,y,g){
+  G.resolved=true;rk.alpha=0;sfx('boom');
+  if(rk.ok){
+    explode(rk.x,y,'#5cf2a0',40);sfx('good');G.streak++;G.best=Math.max(G.best,G.streak);
+    const mult=G.streak>=6?3:G.streak>=3?2:1,pts=(100+Math.round(100*Math.max(0,1-G.t/G.dur)))*mult;
+    G.score+=pts;record(true);popup(rk.x,y,`+${pts}`,Y,30);
+    popup(W/2,H*.55,mult>1?`Combo x${mult}!`:pick(['Nice!','Boom!','Great shot!','Yes!','Bullseye!']),mult>1?'#ff8a3d':'#5cf2a0',mult>1?40:34);
+    G.rocks.forEach(r=>{if(!r.ok)r.fade=1});
+    if(G.qi<=G.coach){G.why='coach';G.explainAt=now+.8}else G.nextAt=now+.9;
+  }else{
+    explode(rk.x,y,'#ff5fa2',30);sfx('bad');G.streak=0;record(false);
+    G.rocks[G.q.correct].reveal=true;G.rocks.forEach(r=>{if(!r.ok&&r!==rk)r.fade=1});
+    G.why='wrong';G.explainAt=now+.7;
+  }
+  updateHud();
+}
+function record(ok){G.res.push(ok);G.qi++;if(!ok)G.streak=0;updateHud()}
+function updateHud(){
+  if(!G)return;
+  $('#dots').innerHTML=range(0,N-1).map(i=>`<span class="${i<G.res.length?(G.res[i]?'ok':'no'):i==G.qi?'cur':''}"></span>`).join('');
+  $('#score').textContent=G.score;
+  const cb=$('#combo');cb.hidden=G.streak<2;cb.textContent=`Streak ${G.streak}`;cb.classList.toggle('hot',G.streak>=3);
+}
+function showExplain(){
+  state='explain';const q=G.q,c=q.answers[q.correct];
+  const title=G.why=='coach'?'Nice! Here’s why':G.why=='miss'?'Too slow, pilot!':pick(['Not quite!','Close one!','Nearly!']);
+  modal(`${G.why=='coach'?'<span class="coach">Coach tip</span>':''}<h2>${title}</h2><div class="ans">${G.why=='coach'?'':'The answer was'} ${toHTML(c,64)}</div>${q.explain}<div class="btns"><button id="gotit">${G.why=='coach'?'Got it, keep flying':'Got it'}</button></div>`,
+    m=>m.querySelector('#gotit').onclick=()=>{hideModal();state='play';G.nextAt=now+.25});
+}
+function endLevel(){
+  state='end';const {w,l}=G,c=G.res.filter(Boolean).length,st=c>=10?3:c>=9?2:c>=MASTER?1:0,firstMaster=st&&l==2&&!S.stars[w][2];
+  const bonus=st?st*100+(c==10?300:0):0,xpGain=G.score+bonus,oldRank=rank(S.xp);
+  S.xp+=xpGain;S.best=Math.max(S.best,G.score);
+  if(S.day!=today()){S.days=S.day==yesterday()?S.days+1:1;S.day=today()}
+  if(st>S.stars[w][l])S.stars[w][l]=st;save();
+  const newRank=rank(S.xp),nr=nextRank(S.xp);
+  let head,body,btns;
+  if(st){
+    confetti();sfx('win');
+    head=firstMaster?(w==WORLDS.length-1?'Galaxy champion!':'Planet mastered!'):'Run cleared!';
+    body=(c==10?'<span class="badge">Perfect run</span>':'')+(newRank!=oldRank?`<span class="badge" style="background:var(--y)">New rank: ${newRank}</span>`:'')+
+      (firstMaster&&w<WORLDS.length-1?`<p>You've mastered <b>${WORLDS[w].cn.toLowerCase()}</b>! Next up: <b>${WORLDS[w+1].cn.toLowerCase()}</b> on ${WORLDS[w+1].name}.</p>`:firstMaster?'<p>Every fraction planet is mastered. Legend!</p>':'');
+    btns=firstMaster&&w<WORLDS.length-1?`<button id="b1">Learn the next idea</button>`:l<2?`<button id="b1">Next run: ${LV[l+1]}</button>`:w<WORLDS.length-1?`<button id="b1">Next planet</button>`:'';
+    btns+=`<button class="ghost" id="b2">Play again</button><button class="ghost" id="b3">Map</button>`;
+  }else{
+    head='So close!';sfx('bad');
+    body=`<p>You need <b>${MASTER} of ${N}</b> to clear this run. Every try makes it stick. Let's go again!</p>`;
+    btns=`<button id="b2">Try again</button><button class="ghost" id="b4">Watch the lesson</button><button class="ghost" id="b3">Map</button>`;
+  }
+  modal(`<div class="kick">${WORLDS[w].name} · ${LV[l]}</div><h2>${head}</h2><div class="big-stars">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}" style="animation-delay:${.2+i*.25}s">★</i>`).join('')}</div>
+    <div class="stats"><div><b>${c}/${N}</b><span>correct</span></div><div><b id="xpc">0</b><span>XP earned</span></div><div><b>${G.best}</b><span>best streak</span></div></div>${body}
+    <p style="font-size:14px;color:#cfc8ff">${newRank} · ${S.xp} XP${nr?` · ${nr[0]-S.xp} XP to ${nr[1]}`:''} · ${S.days}-day streak</p><div class="btns">${btns}</div>`,m=>{
+    const b=id=>m.querySelector(id);
+    if(b('#b1'))b('#b1').onclick=()=>{if(firstMaster||l==2){const nw=w+1;S.seen[nw]=1;save();startLesson(nw,()=>startLevel(nw,0))}else startLevel(w,l+1)};
+    b('#b2').onclick=()=>startLevel(w,l);b('#b3').onclick=showMap;if(b('#b4'))b('#b4').onclick=()=>startLesson(w,()=>startLevel(w,l));
+    let v=0;const el=b('#xpc'),step=Math.max(1,Math.ceil(xpGain/40)),iv=setInterval(()=>{v=Math.min(xpGain,v+step);el.textContent=v;if(v%3==0)sfx('tick');if(v>=xpGain)clearInterval(iv)},30);
+  });
+}
+
+// ---------- screens ----------
+function modal(html,bind){const m=$('#mc');m.innerHTML=html;$('#modal').hidden=false;m.style.animation='none';void m.offsetWidth;m.style.animation='';if(bind)bind(m);const f=m.querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})}
+function hideModal(){$('#modal').hidden=true}
+const orb=(w,sz)=>`<span class="orb" style="${sz?`width:${sz}px;height:${sz}px;`:''}background:radial-gradient(circle at 32% 30%,#fff9 0,${WORLDS[w].col} 38%,#2a1460 110%)"></span>`;
+const starRow=(s,big)=>`<span class="stars">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}">★</i>`).join('')}</span>`;
+function showMap(){
+  state='map';G=null;hideModal();$('#hud').hidden=true;$('#map').hidden=false;A.bpm=112;
+  const nu=nextUp(),total=S.stars.flat().reduce((a,b)=>a+b,0),nr=nextRank(S.xp);
+  $('#pills').innerHTML=`<span class="pill">${rank(S.xp)} · <b>${S.xp} XP</b></span><span class="pill fire">Streak <b>${S.days} day${S.days==1?'':'s'}</b></span><span class="pill">Stars <b>${total}/${WORLDS.length*9}</b></span>`;
+  $('#goBtn').textContent=!S.xp?'Start mission':nu?`Continue: ${WORLDS[nu[0]].name} ${LV[nu[1]]}`:'Free play';
+  $('#planets').innerHTML=WORLDS.map((wd,w)=>{const open=worldOpen(w),s=S.stars[w].reduce((a,b)=>a+b,0),isNext=nu&&nu[0]==w;
+    return `<button class="pl${open?'':' locked'}${isNext?' next':''}" data-w="${w}">${orb(w)}<small>Planet ${w+1}${open?'':' · locked'}</small><h3>${wd.name}</h3><span class="cn">${wd.cn}</span><span class="stars">${range(1,9).map(i=>`<i class="${i<=s?'on':''}">★</i>`).join('')}</span></button>`}).join('');
+  document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const w=+b.dataset.w;if(worldOpen(w))openWorld(w);else popup(W/2,H/2,`Master ${WORLDS[w-1].name} first!`,'#ff5fa2',28)});
+}
+function play(w,l){if(!S.seen[w]){S.seen[w]=1;save();startLesson(w,()=>startLevel(w,l))}else startLevel(w,l)}
+function openWorld(w){
+  aStart();
+  modal(`<div class="row" style="margin:0">${orb(w,90)}</div><div class="kick">Planet ${w+1}</div><h2>${WORLDS[w].name}</h2><p>${WORLDS[w].cn}</p>
+    <div class="lvls">${LV.map((n,l)=>`<button data-l="${l}" ${levelOpen(w,l)?'':'disabled'} class="${S.stars[w][l]?'ghost':''}">${n}<span>${LVD[l]}</span>${starRow(S.stars[w][l])}</button>`).join('')}</div>
+    <div class="btns"><button class="ghost" id="wl">Watch the lesson</button><button class="ghost" id="wc">Close</button></div>`,m=>{
+    m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>play(w,+b.dataset.l));
+    m.querySelector('#wl').onclick=()=>{S.seen[w]=1;save();startLesson(w,()=>openWorld(w))};
+    m.querySelector('#wc').onclick=hideModal;
+  });
+}
+function startLesson(w,then){
+  aStart();state='lesson';G=null;$('#hud').hidden=true;$('#map').hidden=false;
+  const ls=WORLDS[w].lesson;let i=0;
+  const show=()=>{const s=ls[i],lastStep=i==ls.length-1;
+    modal(`<div class="kick">New idea · ${WORLDS[w].cn}</div><h2>${s.t}</h2><div class="lesson">${s.b}</div><div class="sdots">${ls.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+      <div class="btns"><button class="ghost" id="lb" ${i?'':'disabled'}>Back</button><button id="ln">${lastStep?'Let’s fly!':'Next'}</button></div>`,m=>{
+      m.querySelector('#lb').onclick=()=>{i--;show()};
+      m.querySelector('#ln').onclick=()=>{if(lastStep){hideModal();then()}else{i++;show()}};
+    });};
+  show();
+}
+function pause(){
+  if(state!='play')return;state='pause';
+  modal(`<h2>Paused</h2><p>Your run is waiting. Question ${Math.min(N,G.qi+1)} of ${N}.</p><div class="btns"><button id="pk">Keep flying</button><button class="ghost" id="pm">Back to map</button></div>`,m=>{
+    m.querySelector('#pk').onclick=()=>{hideModal();state='play'};m.querySelector('#pm').onclick=showMap});
+}
+
+// ---------- input ----------
+cv.addEventListener('pointerdown',e=>{if(state!='play'||!G)return;e.preventDefault();laneFire(Math.floor(e.clientX/(W/G.k)))});
+addEventListener('keydown',e=>{
+  if(state=='play'&&G){
+    const k=e.key;
+    if(k=='ArrowLeft'||k=='a'||k=='A'){G.lane=Math.max(0,G.lane-1);e.preventDefault()}
+    else if(k=='ArrowRight'||k=='d'||k=='D'){G.lane=Math.min(G.k-1,G.lane+1);e.preventDefault()}
+    else if(k==' '||k=='ArrowUp'||k=='w'||k=='W'){shoot();e.preventDefault()}
+    else if(/^[1-4]$/.test(k)&&+k<=G.k){laneFire(+k-1);e.preventDefault()}
+    else if(k=='Escape'||k=='p'||k=='P')pause();
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('pointerdown',()=>{aStart()},{once:true});
+document.querySelectorAll('.muteBtn').forEach(b=>b.onclick=()=>{aStart();setMute(!S.muted)});
+$('#pauseBtn').onclick=pause;
+$('#goBtn').onclick=()=>{aStart();const nu=nextUp();if(nu)play(nu[0],nu[1]);else openWorld(WORLDS.length-1)};
+$('#resetBtn').onclick=()=>modal(`<h2>Reset progress?</h2><p>This clears all stars, XP and the streak on this device.</p><div class="btns"><button class="ghost" id="rn">Keep my progress</button><button id="ry" style="background:var(--p);box-shadow:0 4px 0 #a3205a">Reset</button></div>`,m=>{
+  m.querySelector('#rn').onclick=hideModal;
+  m.querySelector('#ry').onclick=()=>{const mu=S.muted;try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,load(),{stars:WORLDS.map(()=>[0,0,0]),seen:[],xp:0,days:0,day:'',best:0,muted:mu});save();showMap()};
+});
+addEventListener('resize',resize);
+
+resize();setMute(S.muted);showMap();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
