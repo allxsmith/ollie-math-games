@@ -21,8 +21,12 @@ An original space-shooter for practising fractions. Each of the 8 planets teache
 
 Controls: tap or click a lane, or use the arrow keys and Space (1 to 4 also pick a lane). Progress is saved in the browser.
 
+During question 5, the run announces **Switching to battle mode!** and pauses that math question. Steer a chicken, duck, pig, or sheep with WASD, the arrow keys, or a finger drag. The animal attacks on its own. After about 30 seconds, **Switching back to math mode** restores the same question, timer, score, and streak. A lost battle never costs math progress.
+
 The full concept ladder and mastery rules are in [lesson-plan.md](lesson-plan.md).
 
 ## How it's built
 
 Everything is in one file, `index.html`: a canvas game with Web Audio music, no build step. Pushing to `main` runs `.github/workflows/pages.yml`, which publishes the site to GitHub Pages.
+
+Exact-resume check: open `index.html?resumeTest=1`. The page prints `RESUME PASS` when the math snapshot matches after a battle pause.
