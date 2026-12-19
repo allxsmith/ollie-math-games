@@ -70,7 +70,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .fr b:last-child{padding-top:.08em}
 .mx{display:inline-flex;align-items:center;font-family:"Baloo 2",system-ui;font-weight:800;white-space:nowrap}
 .mx>span:first-child{font-size:1.35em;margin-right:.05em}
-#modal{position:fixed;inset:0;background:rgba(5,3,25,.72);display:grid;place-items:center;padding:14px;overflow-y:auto}
+#modal{position:fixed;inset:0;background:rgba(5,3,25,.72);display:grid;place-items:center;padding:14px;overflow-y:auto;z-index:6}
 .card{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px 20px;max-width:580px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:rise .35s both}
 @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}}
 .card h2{font-size:clamp(28px,6vw,38px);color:var(--y)}
@@ -104,8 +104,8 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .pop{animation:pop .5s both}
 @keyframes pop{from{opacity:0;transform:scale(.3)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (max-width:600px){.side{align-items:flex-start}.pills{justify-content:flex-start}#hud .tag{font-size:12px}.dots span{width:11px;height:11px}#bhud .bar{gap:6px}#bhearts{font-size:20px;min-width:0}#bxp{flex:1 1 100%;order:6}#bmeta{order:7}}
-#bhud{position:fixed;left:0;right:0;top:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) 10px 10px;z-index:2;background:linear-gradient(#1d3b24ee,#1d3b2400)}
+@media (max-width:600px){.side{align-items:flex-start}.pills{justify-content:flex-start}#hud .tag{font-size:12px}.dots span{width:11px;height:11px}#bhud .bar{gap:6px}#bhearts{font-size:20px;min-width:0}#bxp{flex:1 1 100%;order:6;min-width:100%}#bmeta{order:7;flex:1 1 100%;font-size:12px}}
+#bhud{position:fixed;left:0;right:0;top:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) 10px 10px;z-index:2;background:linear-gradient(#1a1030ee,#1a103000)}
 #bhud .bar{pointer-events:none}
 #bhud button{pointer-events:auto;background:#fff6d8;color:#3a2a12;box-shadow:0 3px 0 #c4a574}
 #bhud button.ghost{background:rgba(255,246,216,.92);color:#3a2a12;border:0}
@@ -125,6 +125,8 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 </head>
 <body>
 <canvas id="cv"></canvas>
+<script src="three.min.js"></script>
+<script src="battle3d.js"></script>
 
 <div id="map" class="screen">
   <div class="wrap">
@@ -144,8 +146,8 @@ button:disabled{opacity:.4;cursor:default;transform:none}
       <p>Every planet starts with a short animated lesson. Then come three runs of 10 questions: <b>Cadet</b>, <b>Pilot</b> and <b>Ace</b>. Each run is faster, the music speeds up, and the hints fade away.</p>
       <p>Get <b>8 of 10</b> right to clear a run (9 earns two stars, 10 earns three). Clear the Ace run to master the planet and unlock the next lesson. Wrong answers never end the game: the coach shows the right answer and why.</p>
       <p>Controls: tap a lane to fly there and fire. On a keyboard, use the arrow keys and Space, or press 1 to 4.</p>
-      <p>Partway through a run, battle mode pauses the math question. Steer a farm animal with WASD, the arrow keys, or by dragging on a phone. The animal attacks by itself. When the barn is safe, the same math question comes back with the same timer.</p>
-      <div class="animals" id="animals"></div>
+      <p>Partway through a run, battle mode pauses the math question. A chicken fights kid-friendly Halloween witches, bats, ghosts, and pumpkins. Steer with WASD, the arrow keys, or by dragging on a phone. Weapons fire by themselves and level up. When the spooky crowd is gone, the same math question comes back with the same timer.</p>
+      <div class="animals" id="animals" hidden></div>
       <div class="btns" style="justify-content:flex-start"><button class="ghost" id="resetBtn">Reset progress</button></div>
     </div>
   </div>
@@ -484,7 +486,7 @@ function makeBg(){
   b.fillStyle=pg;b.beginPath();b.arc(px,py,pr,0,7);b.fill();
   b.strokeStyle='rgba(255,207,51,.35)';b.lineWidth=4;b.beginPath();b.ellipse(px,py,pr*1.5,pr*.28,-.25,Math.PI,2*Math.PI);b.stroke();
 }
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);makeBg();makeFarmBg();if(mathFrozen){if(B)B.resized=true;return}if(G)G.top=$('#hud').getBoundingClientRect().bottom}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);makeBg();makeFarmBg();if(window.Battle3D)Battle3D.resize();if(mathFrozen){if(B)B.resized=true;return}if(G)G.top=$('#hud').getBoundingClientRect().bottom}
 const shipY=()=>H-78;
 function geom(){const k=G.k,lw=W/k,r=Math.min(lw*.45,92,H*.13);return {k,lw,r,sy:G.top+r+8,ey:shipY()-46,lx:i=>lw*(i+.5)}}
 const rockY=(r,g)=>g.sy+Math.min(1.1,G.t/G.dur)*(g.ey-g.sy)-r.off*g.r;
@@ -659,7 +661,7 @@ function hideModal(){$('#modal').hidden=true;$('#mc').innerHTML=''}
 const orb=(w,sz)=>`<span class="orb" style="${sz?`width:${sz}px;height:${sz}px;`:''}background:radial-gradient(circle at 32% 30%,#fff9 0,${WORLDS[w].col} 38%,#2a1460 110%)"></span>`;
 const starRow=(s,big)=>`<span class="stars">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}">★</i>`).join('')}</span>`;
 function showMap(){
-  state='map';G=null;mathFrozen=false;mathSnap=null;B=null;battleUsed=false;hideModal();$('#hud').hidden=true;$('#bhud').hidden=true;$('#map').hidden=false;A.bpm=112;A.battle=false;
+  state='map';G=null;mathFrozen=false;mathSnap=null;B=null;battleUsed=false;hideModal();$('#hud').hidden=true;$('#bhud').hidden=true;$('#map').hidden=false;A.bpm=112;A.battle=false;if(window.Battle3D)Battle3D.hide();
   const nu=nextUp(),total=S.stars.flat().reduce((a,b)=>a+b,0),nr=nextRank(S.xp);
   $('#pills').innerHTML=`<span class="pill">${rank(S.xp)} · <b>${S.xp} XP</b></span><span class="pill fire">Streak <b>${S.days} day${S.days==1?'':'s'}</b></span><span class="pill">Stars <b>${total}/${WORLDS.length*9}</b></span>`;
   $('#goBtn').textContent=!S.xp?'Start mission':nu?`Continue: ${WORLDS[nu[0]].name} ${LV[nu[1]]}`:'Free play';
@@ -705,6 +707,13 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{if(mathFrozen)battlePointer(e,false)});
 cv.addEventListener('pointerup',e=>{if(B)B.touch=null});
 cv.addEventListener('pointercancel',()=>{if(B)B.touch=null});
+if(window.Battle3D){
+  const bc=Battle3D.canvas;
+  bc.addEventListener('pointerdown',e=>{if(mathFrozen)battlePointer(e,true)});
+  bc.addEventListener('pointermove',e=>{if(mathFrozen)battlePointer(e,false)});
+  bc.addEventListener('pointerup',()=>{if(B)B.touch=null});
+  bc.addEventListener('pointercancel',()=>{if(B)B.touch=null});
+}
 addEventListener('keydown',e=>{
   keys[e.key]=true;
   if(mathFrozen){
@@ -734,29 +743,26 @@ $('#resetBtn').onclick=()=>modal(`<h2>Reset progress?</h2><p>This clears all sta
 });
 addEventListener('resize',resize);
 
-// ---------- battle mode: exact math pause, then farmyard survivor ----------
-const ANIMALS={
-  chicken:{name:'Chicken',speed:230,range:120,cd:.42,dmg:1,kind:'peck'},
-  duck:{name:'Duck',speed:205,range:150,cd:.62,dmg:1,kind:'splash'},
-  pig:{name:'Pig',speed:185,range:170,cd:.7,dmg:2,kind:'mud'},
-  sheep:{name:'Sheep',speed:200,range:110,cd:.55,dmg:1,kind:'puff'}
+// ---------- battle mode: chicken vs witches, exact math pause ----------
+const WEAPONS={
+  cannon:{name:'Egg cannon',tip:'Big eggs with a bright muzzle flash'},
+  whip:{name:'Feather whip',tip:'A wide golden swing'},
+  grenade:{name:'Egg grenade',tip:'Lobs an egg that bursts'},
+  laser:{name:'Moon laser',tip:'A thick glowing beam'},
+  orbit:{name:'Orbit eggs',tip:'Eggs circle and bump foes'},
+  bolt:{name:'Star lightning',tip:'Zaps a nearby foe'},
+  boom:{name:'Boomerang feather',tip:'Flies out and comes back'}
 };
-const PRED={
-  fox:{name:'Fox',hp:2,speed:52,r:18,col:'#e07a3d'},
-  raccoon:{name:'Raccoon',hp:2,speed:64,r:17,col:'#8d8a86'},
-  weasel:{name:'Weasel',hp:1,speed:88,r:14,col:'#c4a574'},
-  coyote:{name:'Coyote',hp:3,speed:58,r:20,col:'#b08968'},
-  hawk:{name:'Hawk',hp:2,speed:110,r:16,col:'#6b4a2b'}
+const FOES={
+  bat:{name:'Bat',hp:2,speed:2.4,r:.48},
+  cat:{name:'Black cat',hp:3,speed:2.1,r:.52},
+  ghost:{name:'Ghost',hp:3,speed:1.5,r:.5},
+  pumpkin:{name:'Pumpkin',hp:5,speed:1.35,r:.58},
+  bones:{name:'Skeleton',hp:4,speed:1.7,r:.5},
+  witch:{name:'Witch',hp:6,speed:1.55,r:.55},
+  boss:{name:'Boss witch',hp:42,speed:1.15,r:1.05}
 };
-const UPGRADES=[
-  {id:'rate',name:'Faster pecks',tip:'Attacks come sooner',apply:b=>b.rate*=.88},
-  {id:'reach',name:'Bigger splash',tip:'Hits a wider patch',apply:b=>b.reach*=1.15},
-  {id:'heart',name:'Extra heart',tip:'One more heart',apply:b=>{b.maxHp++;b.hp=Math.min(b.maxHp,b.hp+1)}},
-  {id:'feet',name:'Quick feet',tip:'Run faster',apply:b=>b.speed*=1.1},
-  {id:'magnet',name:'Seed magnet',tip:'Seeds fly to you',apply:b=>b.magnet*=1.35},
-  {id:'buddy',name:'Barnyard buddy',tip:'A chick helps peck',apply:b=>b.buddy=true}
-];
-const BLEN=[30,32,35], BHP=[6,5,4];
+const BLEN=[32,34,36], BHP=[7,6,5];
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function replaceArr(dst,src){dst.length=0;src.forEach(x=>dst.push(clone(x)))}
 function snapshotMath(){
@@ -781,21 +787,32 @@ function mathView(s){
   return o;
 }
 function makeFarmBg(){
-  farmBg=document.createElement('canvas');farmBg.width=W*DPR;farmBg.height=H*DPR;const b=farmBg.getContext('2d');b.scale(DPR,DPR);
-  const gr=b.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8fd3ff');gr.addColorStop(.45,'#b7e38a');gr.addColorStop(1,'#6fbf4a');b.fillStyle=gr;b.fillRect(0,0,W,H);
-  b.fillStyle='#f6d36b';b.beginPath();b.arc(W*.82,H*.16,Math.min(W,H)*.08,0,7);b.fill();
-  b.fillStyle='#c9844a';b.fillRect(W*.08,H*.18,Math.min(180,W*.28),Math.min(110,H*.16));
-  b.fillStyle='#a33b32';b.beginPath();b.moveTo(W*.06,H*.18);b.lineTo(W*.08+Math.min(180,W*.28)/2,H*.08);b.lineTo(W*.12+Math.min(180,W*.28),H*.18);b.fill();
-  b.fillStyle='#fff6d8';b.fillRect(W*.14,H*.24,28,36);
-  b.strokeStyle='rgba(90,60,20,.35)';b.lineWidth=4;
-  for(let x=0;x<W;x+=46){b.beginPath();b.moveTo(x,H*.42);b.lineTo(x,H*.5);b.stroke()}
-  b.beginPath();b.moveTo(0,H*.46);b.lineTo(W,H*.46);b.stroke();
+  farmBg=document.createElement('canvas');farmBg.width=Math.max(1,W*DPR);farmBg.height=Math.max(1,H*DPR);
+  const b=farmBg.getContext('2d');b.scale(DPR,DPR);
+  const sky=b.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1b1140');sky.addColorStop(.38,'#3a2468');sky.addColorStop(.62,'#2a4a38');sky.addColorStop(1,'#1c3328');
+  b.fillStyle=sky;b.fillRect(0,0,W,H);
+  b.fillStyle='#f4e7b2';b.beginPath();b.arc(W*.82,H*.14,Math.min(W,H)*.07,0,7);b.fill();
+  b.fillStyle='rgba(244,231,178,.18)';b.beginPath();b.arc(W*.82,H*.14,Math.min(W,H)*.12,0,7);b.fill();
+  b.fillStyle='#24183f';
+  for(let i=0;i<7;i++){const x=W*(.08+i*.14),h=40+((i*37)%50);b.beginPath();b.moveTo(x,H*.42);b.lineTo(x+28,H*.42-h);b.lineTo(x+56,H*.42);b.fill()}
+  const ground=b.createLinearGradient(0,H*.4,0,H);ground.addColorStop(0,'#3d5a40');ground.addColorStop(1,'#243828');
+  b.fillStyle=ground;b.beginPath();b.moveTo(0,H*.46);b.quadraticCurveTo(W*.5,H*.4,W,H*.46);b.lineTo(W,H);b.lineTo(0,H);b.fill();
+  b.strokeStyle='rgba(255,220,140,.12)';b.lineWidth=2;
+  for(let i=1;i<8;i++){const y=H*.48+i*(H*.07);b.beginPath();b.moveTo(0,y);b.lineTo(W,y+8);b.stroke()}
+  function pumpkin(x,y,s){b.fillStyle='#e07a22';b.beginPath();b.ellipse(x,y,16*s,12*s,0,0,7);b.fill();b.fillStyle='#3d7a32';b.fillRect(x-2*s,y-16*s,4*s,6*s);b.fillStyle='#2a1808';b.fillRect(x-6*s,y-2*s,3*s,3*s);b.fillRect(x+3*s,y-2*s,3*s,3*s)}
+  function stone(x,y,s){b.fillStyle='#8d8798';b.beginPath();b.moveTo(x-10*s,y+12*s);b.lineTo(x-10*s,y-6*s);b.quadraticCurveTo(x,y-18*s,x+10*s,y-6*s);b.lineTo(x+10*s,y+12*s);b.fill();b.fillStyle='#6d6778';b.fillRect(x-12*s,y+10*s,24*s,5*s)}
+  b.fillStyle='#314833';
+  for(let i=0;i<18;i++){const x=(i*97)%W,y=H*.52+((i*53)%(H*.42));b.beginPath();b.ellipse(x,y,28,10,0,0,7);b.fill()}
+  b.strokeStyle='#5a4632';b.lineWidth=5;
+  for(let x=20;x<W;x+=70){b.beginPath();b.moveTo(x,H*.5);b.lineTo(x+6,H*.58);b.stroke()}
+  b.beginPath();b.moveTo(0,H*.54);b.lineTo(W,H*.55);b.stroke();
+  function lantern(x,y){b.fillStyle='#3a2a18';b.fillRect(x-2,y,4,16);b.fillStyle='#ffcf6a';b.beginPath();b.arc(x,y,7,0,7);b.fill();b.fillStyle='rgba(255,200,90,.18)';b.beginPath();b.arc(x,y,18,0,7);b.fill()}
+  pumpkin(W*.12,H*.62,1.6);pumpkin(W*.78,H*.7,1.8);pumpkin(W*.55,H*.86,1.3);pumpkin(W*.88,H*.9,1.2);pumpkin(W*.22,H*.84,1.1);
+  stone(W*.28,H*.58,1.3);stone(W*.66,H*.55,1.15);stone(W*.4,H*.78,1.4);stone(W*.72,H*.82,1.1);
+  lantern(W*.18,H*.6);lantern(W*.84,H*.64);lantern(W*.48,H*.74);
+  b.fillStyle='rgba(180,160,255,.07)';b.fillRect(0,H*.48,W,H*.2);
 }
-function renderAnimals(){
-  const box=$('#animals'); if(!box)return;
-  box.innerHTML=Object.keys(ANIMALS).map(id=>`<button type="button" data-a="${id}" class="${S.animal===id?'on':''}">${ANIMALS[id].name}</button>`).join('');
-  box.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{S.animal=btn.dataset.a;save();renderAnimals()});
-}
+function renderAnimals(){const box=$('#animals');if(box)box.innerHTML=''}
 function battleEligible(){
   if(!G||battleUsed||mathFrozen)return false;
   if(state==='pause'||state==='end'||state==='map'||state==='lesson')return false;
@@ -808,36 +825,40 @@ function beginBattleSwitch(silent){
   if(!G||battleUsed)return;
   mathSnap=snapshotMath();
   mathFrozen=true; battleUsed=true;
-  A.savedBpm=A.bpm; A.bpm=148; A.bstep=0; A.battle=true;
+  A.savedBpm=A.bpm; A.bpm=142; A.bstep=0; A.battle=true;
   if(A.ctx)A.nt=A.ctx.currentTime+.05;
   $('#hud').hidden=true; $('#bhud').hidden=true;
   state='battleIntro';
   const go=()=>{hideModal();startBattle()};
   if(silent){go();return}
   sfx('howdy');
-  modal(`<div class="kick">${WORLDS[G.w].name} · ${LV[G.l]}</div><h2>Switching to battle mode!</h2><p>Foxes are in the henhouse! Your math question will wait right here.</p><p>Steer with WASD, arrows, or drag. Your ${ANIMALS[S.animal].name.toLowerCase()} attacks by itself.</p><div class="btns"><button id="bgo">Let’s go!</button></div>`,m=>m.querySelector('#bgo').onclick=go);
+  modal(`<div class="kick">${WORLDS[G.w].name} · ${LV[G.l]}</div><h2>Switching to battle mode!</h2><p>Witches are loose in the pumpkin patch! Your math question will wait right here.</p><p>Steer the chicken with WASD, arrows, or drag. Its weapons fire by themselves.</p><div class="btns"><button id="bgo">Let’s go!</button></div>`,m=>m.querySelector('#bgo').onclick=go);
 }
 function startBattle(){
-  const animal=ANIMALS[S.animal]||ANIMALS.chicken;
   const len=BLEN[G.l], hp=BHP[G.l];
-  B={t:len,len,hp,maxHp:hp,xp:0,lv:1,need:4,kills:0,rate:1,reach:1,speed:animal.speed,magnet:70,buddy:false,
-    x:W/2,y:H*.62,vx:0,vy:0,face:1,cd:0,inv:1.2,spawn:1.6,touch:null,shots:[],foes:[],seeds:[],over:false,won:false,resized:false,animal:S.animal};
+  B={t:len,len,hp,maxHp:hp,xp:0,lv:1,need:3,kills:0,speed:6.6,magnet:4.4,
+    x:0,y:0,vx:0,vy:0,face:1,aim:0,inv:1.4,spawn:.4,touch:null,
+    shots:[],foes:[],gems:[],fx:[],arcs:[],beams:[],
+    weapons:{cannon:1,whip:0,grenade:0,laser:0,orbit:0,bolt:0,boom:0},
+    cd:{cannon:0,whip:0,grenade:0,laser:0,bolt:0,boom:0},
+    shake:0,flash:0,boss:false,over:false,won:false,resized:false,walk:0};
   bparts.length=0;bpops.length=0;battleNow=0;
   state='battle';$('#bhud').hidden=false;updateBattleHud();
-  if(!$('#testOut').hidden)B.t=Math.min(B.t,8);
+  if(window.Battle3D)Battle3D.show();
 }
 function updateBattleHud(){
   if(!B)return;
-  $('#banimal').textContent=ANIMALS[B.animal].name;
+  $('#banimal').textContent='Chicken';
   $('#bhearts').textContent='♥'.repeat(Math.max(0,B.hp))+'♡'.repeat(Math.max(0,B.maxHp-B.hp));
   $('#btimer').textContent=Math.ceil(Math.max(0,B.t))+'s';
   $('#bxpfill').style.width=Math.min(100,100*B.xp/B.need)+'%';
-  $('#bmeta').textContent='Lv '+B.lv+' · '+B.kills;
+  const owned=Object.keys(B.weapons).filter(k=>B.weapons[k]).map(k=>({cannon:'Cannon',whip:'Whip',grenade:'Bomb',laser:'Laser',orbit:'Orbit',bolt:'Bolt',boom:'Boom'}[k])).join(' ');
+  $('#bmeta').textContent='Lv '+B.lv+' · '+owned;
 }
 function pauseBattle(){
   if(!mathFrozen||state!=='battle')return;
   state='battlePause';
-  modal(`<h2>Paused</h2><p>The barn battle is waiting. Your math question is still frozen.</p><div class="btns"><button id="bk">Keep defending</button><button class="ghost" id="bm">Back to map</button></div>`,m=>{
+  modal(`<h2>Paused</h2><p>The witch battle is waiting. Your math question is still frozen.</p><div class="btns"><button id="bk">Keep fighting</button><button class="ghost" id="bm">Back to map</button></div>`,m=>{
     m.querySelector('#bk').onclick=()=>{hideModal();state='battle'};
     m.querySelector('#bm').onclick=showMap;
   });
@@ -845,105 +866,163 @@ function pauseBattle(){
 function battlePointer(e,down){
   if(state!=='battle'||!B)return;
   e.preventDefault();
-  B.touch={x:e.clientX,y:e.clientY};
+  const p=window.Battle3D&&Battle3D.groundPoint(e.clientX,e.clientY);
+  B.touch=p||{x:B.x,y:B.y};
   if(down&&cv.setPointerCapture)try{cv.setPointerCapture(e.pointerId)}catch(err){}
+}
+function nearestFoe(){let best=null,bd=1e9;if(!B)return null;B.foes.forEach(f=>{if(f.hp<=0)return;const d=Math.hypot(f.x-B.x,f.y-B.y);if(d<bd){bd=d;best=f}});return best}
+function burst(x,y,col,n){for(let i=0;i<(n||10);i++){const a=Math.random()*7,s=50+Math.random()*140;bparts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28+Math.random()*.28,c:col,r:2+Math.random()*3})}}
+function shake(n){if(B&&!matchMedia('(prefers-reduced-motion: reduce)').matches)B.shake=Math.max(B.shake,n)}
+function hurtFoe(f,dmg,kx,ky){
+  if(!f||f.hp<=0)return;
+  f.hp-=dmg; f.flash=.12; f.kx=(kx||0); f.ky=(ky||0);
+  bpops.push({x:f.x,y:f.y-f.r-6,txt:String(dmg),life:.55,col:'#fff6a8'});
+  burst(f.x,f.y,'#ffe08a',8); shake(3);
+  if(f.hp<=0){
+    B.kills++; B.gems.push({x:f.x,y:f.y,v:f.kind==='boss'?8:f.elite?3:1});
+    burst(f.x,f.y,'#d7b6ff',16); shake(f.kind==='boss'?10:5);
+    if(f.kind==='boss')finishBattle(true);
+  }
 }
 function battleUpdate(dt){
   battleNow+=dt;
-  for(let i=bparts.length-1;i>=0;i--){const p=bparts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)bparts.splice(i,1)}
-  for(let i=bpops.length-1;i>=0;i--){bpops[i].y-=40*dt;bpops[i].life-=dt;if(bpops[i].life<=0)bpops.splice(i,1)}
+  for(let i=bparts.length-1;i>=0;i--){const p=bparts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;p.life-=dt;if(p.life<=0)bparts.splice(i,1)}
+  for(let i=bpops.length-1;i>=0;i--){bpops[i].y-=46*dt;bpops[i].life-=dt;if(bpops[i].life<=0)bpops.splice(i,1)}
   if(state!=='battle'||!B||B.over)return;
-  B.t-=dt; B.inv=Math.max(0,B.inv-dt); B.cd-=dt;
+  B.t-=dt; B.inv=Math.max(0,B.inv-dt); B.shake=Math.max(0,B.shake-dt*18); B.flash=Math.max(0,B.flash-dt);
+  B.walk+=dt*(Math.hypot(B.vx,B.vy)>.4?14:4);
   let ax=0,ay=0;
   if(keys.ArrowLeft||keys.a||keys.A)ax--;
   if(keys.ArrowRight||keys.d||keys.D)ax++;
   if(keys.ArrowUp||keys.w||keys.W)ay--;
   if(keys.ArrowDown||keys.s||keys.S)ay++;
-  if(B.touch){const dx=B.touch.x-B.x,dy=B.touch.y-B.y,d=Math.hypot(dx,dy);if(d>10){ax=dx/d;ay=dy/d}}
-  const len=Math.hypot(ax,ay)||1; if(ax||ay){ax/=len;ay/=len;B.face=ax<0?-1:ax>0?1:B.face}
-  B.vx+=(ax*B.speed-B.vx)*Math.min(1,dt*10);
-  B.vy+=(ay*B.speed-B.vy)*Math.min(1,dt*10);
-  B.x=Math.max(28,Math.min(W-28,B.x+B.vx*dt));
-  B.y=Math.max(90,Math.min(H-36,B.y+B.vy*dt));
+  if(B.touch){const dx=B.touch.x-B.x,dy=B.touch.y-B.y,d=Math.hypot(dx,dy);if(d>.35){ax=dx/d;ay=dy/d}}
+  const mag=Math.hypot(ax,ay)||1; if(ax||ay){ax/=mag;ay/=mag;B.face=ax<0?-1:1}
+  B.vx+=(ax*B.speed-B.vx)*Math.min(1,dt*14);
+  B.vy+=(ay*B.speed-B.vy)*Math.min(1,dt*14);
+  B.x=Math.max(-26,Math.min(26,B.x+B.vx*dt));
+  B.y=Math.max(-26,Math.min(26,B.y+B.vy*dt));
+  const aim=nearestFoe(); if(aim)B.aim=Math.atan2(aim.y-B.y,aim.x-B.x);
+  if(!B.boss&&B.t<=8){B.boss=true;spawnFoe('boss');bpops.push({x:B.x,y:B.y-1.2,txt:'Boss witch!',life:1.2,col:'#ff9bff'})}
   B.spawn-=dt;
-  const cap=G.l===2?16:G.l===1?14:12;
-  if(B.spawn<=0&&B.foes.length<cap){
-    B.spawn=Math.max(G.l===0?.85:.6,(G.l===0?1.7:1.25)-B.kills*.012-(B.len-B.t)*.01);
+  const cap=G.l===0?16:22;
+  if(B.spawn<=0&&B.foes.length<cap&&B.t>6){
+    B.spawn=Math.max(.22,.72-(B.len-B.t)*.014);
     spawnFoe();
+    if(B.foes.length<cap-1)spawnFoe();
+    if(B.foes.length<cap-1&&B.len-B.t>10)spawnFoe();
   }
   B.foes.forEach(f=>{
-    if(f.kind==='hawk'&&f.tell>0){f.tell-=dt;return}
+    if(f.hp<=0)return;
+    f.flash=Math.max(0,(f.flash||0)-dt);
     const dx=B.x-f.x,dy=B.y-f.y,d=Math.hypot(dx,dy)||1;
-    const wob=f.kind==='raccoon'?Math.sin(battleNow*6+f.p)*30:0;
-    f.x+=dx/d*f.speed*dt+wob*dt; f.y+=dy/d*f.speed*dt;
-    if(f.slow>0){f.slow-=dt}
+    const slow=f.kind==='ghost'?Math.sin(battleNow*3+f.p)*.5:0;
+    f.x+=(dx/d*f.speed+ (f.kx||0))*dt; f.y+=(dy/d*f.speed+(f.ky||0)+slow)*dt;
+    f.kx=(f.kx||0)*.86; f.ky=(f.ky||0)*.86;
+    if(f.kind==='boss'){f.shot=(f.shot||0)-dt; if(f.shot<=0){f.shot=1.6; const a=Math.atan2(B.y-f.y,B.x-f.x); B.shots.push({kind:'hex',x:f.x,y:f.y,vx:Math.cos(a)*4.2,vy:Math.sin(a)*4.2,life:2.2,r:.28,dmg:1,foe:true})}}
   });
-  if(B.cd<=0)autoAttack();
-  if(B.buddy&&B.foes.length)buddyPeck(dt);
+  fireWeapons(dt);
   for(let i=B.shots.length-1;i>=0;i--){
-    const s=B.shots[i]; s.x+=s.vx*dt; s.y+=s.vy*dt; s.life-=dt;
-    let hit=false;
-    for(const f of B.foes){if(f.hp<=0)continue;if(Math.hypot(s.x-f.x,s.y-f.y)<f.r+s.r){hurtFoe(f,s.dmg);hit=true;if(!s.pierce)break}}
-    if(hit&&!s.pierce||s.life<=0)B.shots.splice(i,1);
-  }
-  for(const f of B.foes){
-    if(f.hp<=0||f.tell>0)continue;
-    if(Math.hypot(f.x-B.x,f.y-B.y)<f.r+20&&B.inv<=0){
-      B.hp--; B.inv=1.45; sfx('hurt'); bpops.push({x:B.x,y:B.y-30,txt:'Oof!',life:.7,col:'#ff5fa2'});
-      if(B.hp<=0){finishBattle(false);return}
+    const s=B.shots[i]; s.life-=dt;
+    if(s.kind==='boom'){s.age=(s.age||0)+dt; if(s.age>.45){s.vx+=(B.x-s.x)*6*dt; s.vy+=(B.y-s.y)*6*dt}}
+    if(s.kind==='grenade'){s.vy+=0}
+    s.x+=s.vx*dt; s.y+=s.vy*dt;
+    if(s.foe){if(Math.hypot(s.x-B.x,s.y-B.y)<.7&&B.inv<=0){hurtChicken(); B.shots.splice(i,1); continue}}
+    else{
+      let hit=false;
+      for(const f of B.foes){if(f.hp<=0)continue; if(Math.hypot(s.x-f.x,s.y-f.y)<f.r+s.r){hurtFoe(f,s.dmg,(s.vx||0)*.15,(s.vy||0)*.15); hit=true; if(s.kind==='grenade'){burst(s.x,s.y,'#ffb347',22); B.foes.forEach(o=>{if(o!==f&&Math.hypot(o.x-s.x,o.y-s.y)<2.2)hurtFoe(o,s.dmg,0,-.6)}); shake(7)} if(!s.pierce)break}}
+      if(hit&&!s.pierce){B.shots.splice(i,1); continue}
     }
+    if(s.life<=0||Math.hypot(s.x-B.x,s.y-B.y)>18)B.shots.splice(i,1);
+  }
+  B.arcs=B.arcs.filter(a=>(a.life-=dt)>0);
+  B.beams=B.beams.filter(a=>(a.life-=dt)>0);
+  for(const f of B.foes){
+    if(f.hp<=0)continue;
+    if(Math.hypot(f.x-B.x,f.y-B.y)<f.r+.55&&B.inv<=0){hurtChicken(); if(B.hp<=0){finishBattle(false);return}}
   }
   B.foes=B.foes.filter(f=>f.hp>0);
-  for(let i=B.seeds.length-1;i>=0;i--){
-    const s=B.seeds[i],dx=B.x-s.x,dy=B.y-s.y,d=Math.hypot(dx,dy)||1;
-    if(d<B.magnet){s.x+=dx/d*220*dt;s.y+=dy/d*220*dt}
-    if(d<26){B.seeds.splice(i,1);B.xp++;sfx('seed');if(B.xp>=B.need)levelUp()}
+  for(let i=B.gems.length-1;i>=0;i--){
+    const g=B.gems[i],dx=B.x-g.x,dy=B.y-g.y,d=Math.hypot(dx,dy)||1;
+    if(d<B.magnet){g.x+=dx/d*8*dt; g.y+=dy/d*8*dt}
+    if(d<.7){B.gems.splice(i,1); B.xp+=g.v; sfx('seed'); if(B.xp>=B.need)levelUp()}
   }
-  if(B.t<=0)finishBattle(true);
+  if(B.t<=0&&!B.foes.some(f=>f.kind==='boss'))finishBattle(true);
   updateBattleHud();
 }
-function spawnFoe(){
-  const t=B.len-B.t, pool=['fox'];
-  if(t>6)pool.push('raccoon');
-  if(t>12)pool.push('weasel');
-  if(G.l>=1&&t>8)pool.push('coyote');
-  if(t>16)pool.push('hawk');
-  const kind=pick(pool), spec=PRED[kind], edge=R(0,3);
-  let x=edge===0?-20:edge===1?W+20:Math.random()*W, y=edge===2?-20:edge===3?H+20:Math.random()*H;
-  if(Math.hypot(x-B.x,y-B.y)<140){x=B.x>W/2?20:W-20}
-  const spd=spec.speed*(G.l===0?.62:G.l===1?.82:1);
-  B.foes.push({kind,x,y,hp:spec.hp,speed:spd,r:spec.r,col:spec.col,tell:kind==='hawk'?.6:0,slow:0,p:Math.random()*6});
+function hurtChicken(){B.hp--; B.inv=1.35; B.flash=.18; sfx('hurt'); shake(8); bpops.push({x:B.x,y:B.y-36,txt:'Oof!',life:.6,col:'#ff8ab0'})}
+function spawnFoe(force){
+  const t=B.len-B.t, pool=['bat','cat'];
+  if(t>7)pool.push('ghost','pumpkin');
+  if(t>14)pool.push('bones','witch');
+  const kind=force||pick(pool), spec=FOES[kind], edge=R(0,3);
+  const ang=Math.random()*Math.PI*2, dist=5.2+Math.random()*2.2;
+  let x=B.x+Math.cos(ang)*dist, y=B.y+Math.sin(ang)*dist;
+  const elite=!force&&t>18&&Math.random()<.12;
+  B.foes.push({kind,x,y,hp:spec.hp+(elite?4:0)+(G.l)+1,max:spec.hp+(elite?4:0)+(G.l)+1,speed:spec.speed*(G.l===0?.78:G.l===1?.92:1.05)*(elite?1.1:1),r:spec.r*(elite?1.25:1),flash:0,p:Math.random()*6,elite,kx:0,ky:0,shot:1});
 }
-function nearestFoe(){let best=null,bd=1e9;B.foes.forEach(f=>{if(f.tell>0)return;const d=Math.hypot(f.x-B.x,f.y-B.y);if(d<bd){bd=d;best=f}});return best}
-function autoAttack(){
-  const a=ANIMALS[B.animal], f=nearestFoe();
-  if(!f)return;
-  const reach=a.range*B.reach;
-  if(Math.hypot(f.x-B.x,f.y-B.y)>reach)return;
-  B.cd=a.cd*B.rate; sfx('peck');
-  if(a.kind==='peck'){hurtFoe(f,a.dmg);puff(f.x,f.y,'#fff6d8')}
-  else if(a.kind==='splash'){B.foes.forEach(o=>{if(Math.hypot(o.x-f.x,o.y-f.y)<70*B.reach){hurtFoe(o,1);o.slow=1.2;o.speed=Math.max(30,o.speed*.7)}});puff(f.x,f.y,'#7fd7ff')}
-  else if(a.kind==='mud'){B.shots.push({x:B.x,y:B.y,vx:(f.x-B.x)*1.6,vy:(f.y-B.y)*1.6,r:10,dmg:a.dmg,life:.7,pierce:true,col:'#8d5a32'})}
-  else {B.foes.forEach(o=>{const dx=o.x-B.x,dy=o.y-B.y,d=Math.hypot(dx,dy);if(d<reach){hurtFoe(o,1);o.x+=dx/(d||1)*28;o.y+=dy/(d||1)*28}});puff(B.x+B.face*30,B.y,'#fff')}
+function fireWeapons(dt){
+  const f=nearestFoe();
+  Object.keys(B.cd).forEach(k=>B.cd[k]-=dt);
+  if(B.weapons.cannon&&B.cd.cannon<=0&&f){
+    B.cd.cannon=Math.max(.22,.48-B.weapons.cannon*.04);
+    const a=B.aim, spd=12+B.weapons.cannon*.6;
+    B.shots.push({kind:'egg',x:B.x+Math.cos(a)*1.05,y:B.y+Math.sin(a)*1.05,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:1.15,r:.28,dmg:1+B.weapons.cannon,pierce:B.weapons.cannon>=3});
+    B.fx.push({kind:'muzzle',x:B.x+Math.cos(a)*1.2,y:B.y+Math.sin(a)*1.2,life:.1,a});
+    sfx('peck');
+  }
+  if(B.weapons.whip&&B.cd.whip<=0&&f&&Math.hypot(f.x-B.x,f.y-B.y)<4.4){
+    B.cd.whip=Math.max(.45,.9-B.weapons.whip*.06);
+    B.arcs.push({x:B.x,y:B.y,a:B.aim,life:.22,r:2.4+B.weapons.whip*.25});
+    B.foes.forEach(o=>{const d=Math.hypot(o.x-B.x,o.y-B.y); if(d<2.6+B.weapons.whip*.2)hurtFoe(o,1+B.weapons.whip,(o.x-B.x)*1.4,(o.y-B.y)*1.4)});
+    sfx('peck');
+  }
+  if(B.weapons.grenade&&B.cd.grenade<=0&&f){
+    B.cd.grenade=Math.max(.7,1.3-B.weapons.grenade*.08);
+    B.shots.push({kind:'grenade',x:B.x,y:B.y,vx:(f.x-B.x)*1.4,vy:(f.y-B.y)*1.4,life:.85,r:.34,dmg:2+B.weapons.grenade});
+  }
+  if(B.weapons.laser&&B.cd.laser<=0&&f){
+    B.cd.laser=Math.max(.55,1.05-B.weapons.laser*.06);
+    B.beams.push({x:B.x,y:B.y,a:B.aim,life:.32,len:8+B.weapons.laser*.6});
+    B.foes.forEach(o=>{const dx=o.x-B.x,dy=o.y-B.y,d=Math.hypot(dx,dy); const ang=Math.atan2(dy,dx); let diff=Math.abs(ang-B.aim); if(diff>Math.PI)diff=2*Math.PI-diff; if(d<9&&diff<.2)hurtFoe(o,2+B.weapons.laser,Math.cos(B.aim)*1.2,Math.sin(B.aim)*1.2)});
+    shake(4);
+  }
+  if(B.weapons.bolt&&B.cd.bolt<=0&&f){
+    B.cd.bolt=Math.max(.5,.95-B.weapons.bolt*.05);
+    let cur=f, prev={x:B.x,y:B.y};
+    for(let n=0;n<1+B.weapons.bolt&&cur;n++){
+      B.beams.push({kind:'bolt',x:prev.x,y:prev.y,x2:cur.x,y2:cur.y,life:.14});
+      hurtFoe(cur,2+B.weapons.bolt,0,-.8); prev=cur;
+      cur=B.foes.find(o=>o.hp>0&&o!==cur&&Math.hypot(o.x-prev.x,o.y-prev.y)<3.6);
+    }
+  }
+  if(B.weapons.boom&&B.cd.boom<=0&&f){
+    B.cd.boom=Math.max(.7,1.2-B.weapons.boom*.06);
+    const a=B.aim; B.shots.push({kind:'boom',x:B.x,y:B.y,vx:Math.cos(a)*9,vy:Math.sin(a)*9,life:1.3,r:.36,dmg:1+B.weapons.boom,pierce:true,age:0});
+  }
+  if(B.weapons.orbit){
+    const n=1+B.weapons.orbit, rad=1.5+B.weapons.orbit*.15;
+    for(let i=0;i<n;i++){
+      const a=battleNow*2.4+i*Math.PI*2/n, ox=B.x+Math.cos(a)*rad, oy=B.y+Math.sin(a)*rad;
+      B.foes.forEach(o=>{if(o.hp>0&&Math.hypot(o.x-ox,o.y-oy)<o.r+.28)hurtFoe(o,1,Math.cos(a)*.8,Math.sin(a)*.8)});
+    }
+  }
+  B.fx=B.fx.filter(x=>(x.life-=dt)>0);
 }
-function buddyPeck(dt){
-  B.buddyCd=(B.buddyCd||0)-dt;
-  if(B.buddyCd>0)return;
-  const f=nearestFoe(); if(!f)return;
-  B.buddyCd=.8; hurtFoe(f,1); puff(f.x,f.y,'#ffe066');
-}
-function hurtFoe(f,dmg){
-  if(f.hp<=0)return;
-  f.hp-=dmg; puff(f.x,f.y,f.col);
-  if(f.hp<=0){B.kills++;B.seeds.push({x:f.x,y:f.y});bpops.push({x:f.x,y:f.y-16,txt:'Bop!',life:.6,col:'#ffe066'})}
-}
-function puff(x,y,col){for(let i=0;i<8;i++){const a=Math.random()*7,s=40+Math.random()*90;bparts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.25,c:col})}}
 function levelUp(){
   B.xp-=B.need; B.lv++; B.need+=3; sfx('level');
-  if(B.lv>4)return;
+  if(B.lv>6)return;
   state='battlePick';
-  const opts=shuffle(UPGRADES).slice(0,3);
-  modal(`<div class="kick">Level ${B.lv}</div><h2>Pick a barn boost</h2><div class="upgrades">${opts.map((u,i)=>`<button data-i="${i}">${u.name}<span>${u.tip}</span></button>`).join('')}</div>`,m=>{
+  const pool=[];
+  Object.keys(WEAPONS).forEach(id=>{
+    if(!B.weapons[id])pool.push({id,name:WEAPONS[id].name,tip:'New! '+WEAPONS[id].tip,apply:b=>b.weapons[id]=1});
+    else if(B.weapons[id]<4)pool.push({id,name:WEAPONS[id].name+' +',tip:'Make it stronger',apply:b=>b.weapons[id]++});
+  });
+  pool.push({id:'heart',name:'Extra heart',tip:'One more heart',apply:b=>{b.maxHp++;b.hp=Math.min(b.maxHp,b.hp+1)}});
+  pool.push({id:'feet',name:'Quick feet',tip:'Run faster',apply:b=>b.speed*=1.12});
+  pool.push({id:'magnet',name:'Gem magnet',tip:'Gems fly farther',apply:b=>b.magnet*=1.25});
+  const opts=shuffle(pool).slice(0,3);
+  modal(`<div class="kick">Level ${B.lv}</div><h2>Pick a weapon boost</h2><div class="upgrades">${opts.map((u,i)=>`<button data-i="${i}">${u.name}<span>${u.tip}</span></button>`).join('')}</div>`,m=>{
     m.querySelectorAll('button').forEach(b=>b.onclick=()=>{opts[+b.dataset.i].apply(B);hideModal();state='battle';updateBattleHud()});
   });
 }
@@ -954,9 +1033,9 @@ function finishBattle(won){
   if(won)S.farmStars=(S.farmStars||0)+1;
   state='battleOutro'; $('#bhud').hidden=true;
   const qn=Math.min(N, mathSnap&&mathSnap.G? (mathSnap.G.res.length+(mathSnap.state==='explain'||mathSnap.G.resolved?0:1)) : 5);
-  const after=()=>modal(`<h2>Switching back to math mode</h2><p>${won?'The farm is safe.':'You kept the predators busy.'} Question ${qn} of ${N} is still waiting.</p><p>Barn bonus +${barnBonus} XP waits for the end of the run.</p><div class="btns"><button id="bback">Keep flying</button></div>`,m=>m.querySelector('#bback').onclick=()=>{hideModal();restoreMath()});
+  const after=()=>modal(`<h2>Switching back to math mode</h2><p>${won?'The pumpkin patch is safe.':'The chicken needs a breather.'} Question ${qn} of ${N} is still waiting.</p><p>Battle bonus +${barnBonus} XP waits for the end of the run.</p><div class="btns"><button id="bback">Keep flying</button></div>`,m=>m.querySelector('#bback').onclick=()=>{hideModal();restoreMath()});
   if(won){sfx('barn');after()}
-  else modal(`<h2>Tuckered out!</h2><p>The ${ANIMALS[B.animal].name.toLowerCase()} needs a sit-down. Your math progress is safe.</p><div class="btns"><button id="bok">OK</button></div>`,m=>m.querySelector('#bok').onclick=after);
+  else modal(`<h2>Tuckered out!</h2><p>The chicken needs a sit-down. Your math progress is safe.</p><div class="btns"><button id="bok">OK</button></div>`,m=>m.querySelector('#bok').onclick=after);
 }
 function restoreMath(){
   const snap=mathSnap; if(!snap)return;
@@ -974,45 +1053,67 @@ function restoreMath(){
   if(snap.state==='explain'){
     modal(snap.modalHTML,m=>{const b=m.querySelector('#gotit');if(b)b.onclick=()=>{hideModal();state='play';if(G)G.nextAt=now+.25}});
   }else hideModal();
-  mathFrozen=false; mathSnap=snap; B=null;
+  mathFrozen=false; mathSnap=snap; B=null; if(window.Battle3D)Battle3D.hide();
   if(snap.W!==W||snap.H!==H){if(G)G.top=$('#hud').getBoundingClientRect().bottom}
   last=performance.now();
   mathSnap=null;
 }
-function drawAnimal(x,y,face,kind){
-  cx.save();cx.translate(x,y);cx.scale(face,1);
-  const bob=Math.sin(battleNow*10)*2;
-  cx.scale(1.25,1.25);cx.translate(0,bob);
-  if(kind==='chicken'){cx.fillStyle='#fff6d8';cx.beginPath();cx.ellipse(0,4,18,14,0,0,7);cx.fill();cx.fillStyle='#ffcf33';cx.beginPath();cx.moveTo(16,0);cx.lineTo(28,4);cx.lineTo(16,8);cx.fill();cx.fillStyle='#ff5fa2';cx.beginPath();cx.arc(-2,-10,6,0,7);cx.fill()}
-  else if(kind==='duck'){cx.fillStyle='#ffe066';cx.beginPath();cx.ellipse(0,6,20,13,0,0,7);cx.fill();cx.fillStyle='#ff8a3d';cx.fillRect(14,2,12,5)}
-  else if(kind==='pig'){cx.fillStyle='#f4a6c1';cx.beginPath();cx.ellipse(0,4,22,15,0,0,7);cx.fill();cx.fillStyle='#e889ab';cx.beginPath();cx.ellipse(16,6,7,5,0,0,7);cx.fill()}
-  else {cx.fillStyle='#f7f4ef';cx.beginPath();cx.ellipse(0,4,22,16,0,0,7);cx.fill();cx.fillStyle='#d9d3c7';cx.beginPath();cx.arc(-8,-6,8,0,7);cx.arc(6,-8,9,0,7);cx.fill()}
-  cx.fillStyle='#1a1240';cx.beginPath();cx.arc(8,-2,2.2,0,7);cx.fill();
+function shadow(x,y,rx,ry){cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(x,y+16,rx,ry||rx*.38,0,0,7);cx.fill()}
+function drawChicken(){
+  const bob=Math.sin(B.walk)*4, squash=1+Math.sin(B.walk)*0.05;
+  shadow(B.x,B.y,30,11);
+  cx.save(); cx.translate(B.x,B.y-bob); cx.scale(B.face*1.45*squash, 1.45/squash);
+  if(B.flash>0)cx.globalAlpha=.55;
+  cx.fillStyle='#f0a202'; cx.beginPath(); cx.ellipse(-2,16,5,8,.2,0,7); cx.fill(); cx.beginPath(); cx.ellipse(8,16,5,8,-.2,0,7); cx.fill();
+  const body=cx.createRadialGradient(-6,-4,4,0,4,22); body.addColorStop(0,'#fffdf6'); body.addColorStop(1,'#f0d7a2');
+  cx.fillStyle=body; cx.beginPath(); cx.ellipse(0,2,20,16,0,0,7); cx.fill();
+  cx.fillStyle='#fff8ea'; cx.beginPath(); cx.ellipse(2,-12,13,12,0,0,7); cx.fill();
+  cx.fillStyle='#e23b4a'; cx.beginPath(); cx.arc(-2,-24,5,0,7); cx.arc(4,-26,4.5,0,7); cx.arc(9,-22,4,0,7); cx.fill();
+  cx.fillStyle='#f0a202'; cx.beginPath(); cx.moveTo(12,-12); cx.lineTo(26,-8); cx.lineTo(12,-4); cx.fill();
+  cx.fillStyle='#1a1240'; cx.beginPath(); cx.arc(7,-14,2.4,0,7); cx.fill();
+  cx.fillStyle='#fff'; cx.beginPath(); cx.arc(7.6,-14.6,1,0,7); cx.fill();
+  cx.restore();
+  cx.save(); cx.translate(B.x,B.y-bob-4); cx.rotate(B.aim);
+  cx.fillStyle='#6d7d8c'; cx.fillRect(16,-8,42,16);
+  cx.fillStyle='#e7eef4'; cx.fillRect(52,-11,14,22);
+  cx.fillStyle='#24303a'; cx.fillRect(12,-5,12,12);
+  cx.fillStyle='#ffcf6a'; cx.fillRect(48,-3,6,6);
   cx.restore();
 }
 function drawFoe(f){
-  cx.save();cx.translate(f.x,f.y);
-  if(f.tell>0){cx.strokeStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(0,18,16,6,0,0,7);cx.stroke();cx.restore();return}
-  cx.fillStyle=f.col;cx.beginPath();cx.ellipse(0,0,f.r,f.r*(f.kind==='weasel'?.55:.78),0,0,7);cx.fill();
-  if(f.kind==='fox'||f.kind==='coyote'){cx.beginPath();cx.moveTo(-8,-8);cx.lineTo(-14,-20);cx.lineTo(-2,-10);cx.moveTo(6,-8);cx.lineTo(12,-20);cx.lineTo(2,-10);cx.fill()}
-  if(f.kind==='raccoon'){cx.fillStyle='#2b2b2b';cx.fillRect(-10,-6,20,7)}
-  cx.fillStyle='#fff';cx.beginPath();cx.arc(6,-3,3.2,0,7);cx.fill();cx.fillStyle='#1a1240';cx.beginPath();cx.arc(7,-3,1.6,0,7);cx.fill();
-  if(f.kind==='hawk'){cx.strokeStyle=f.col;cx.lineWidth=3;cx.beginPath();cx.moveTo(-18,-2);cx.quadraticCurveTo(0,-18,18,-2);cx.stroke()}
-  cx.fillStyle='#3a2a12';cx.font='800 12px Nunito,system-ui';cx.textAlign='center';cx.fillText(PRED[f.kind].name,0,f.r+14);
+  const bob=Math.sin(battleNow*8+f.p)*(f.kind==='ghost'||f.kind==='bat'?6:3);
+  shadow(f.x,f.y,f.r*1.15,f.r*.4);
+  cx.save(); cx.translate(f.x,f.y-bob); cx.scale(1.35,1.35);
+  if(f.flash>0){cx.globalAlpha=.7}
+  if(f.kind==='bat'){cx.fillStyle='#8d74c4'; cx.beginPath(); cx.ellipse(0,0,10,8,0,0,7); cx.fill(); cx.beginPath(); cx.moveTo(-8,0); cx.quadraticCurveTo(-22,-10-bob,-28,2); cx.quadraticCurveTo(-16,4,-8,2); cx.fill(); cx.beginPath(); cx.moveTo(8,0); cx.quadraticCurveTo(22,-10-bob,28,2); cx.quadraticCurveTo(16,4,8,2); cx.fill()}
+  else if(f.kind==='cat'){cx.fillStyle='#1b1b22'; cx.beginPath(); cx.ellipse(0,2,16,12,0,0,7); cx.fill(); cx.beginPath(); cx.moveTo(-10,-6); cx.lineTo(-14,-18); cx.lineTo(-4,-8); cx.moveTo(8,-6); cx.lineTo(14,-18); cx.lineTo(4,-8); cx.fill(); cx.fillStyle='#f4e27a'; cx.beginPath(); cx.arc(-5,-2,2.2,0,7); cx.arc(5,-2,2.2,0,7); cx.fill()}
+  else if(f.kind==='ghost'){cx.fillStyle='rgba(230,236,255,.82)'; cx.beginPath(); cx.arc(0,-4,14,Math.PI,0); cx.lineTo(14,12); cx.quadraticCurveTo(7,6,0,12); cx.quadraticCurveTo(-7,18,-14,12); cx.fill(); cx.fillStyle='#2a2450'; cx.beginPath(); cx.arc(-4,-4,2,0,7); cx.arc(5,-4,2,0,7); cx.fill()}
+  else if(f.kind==='pumpkin'){cx.fillStyle='#ef8a24'; cx.beginPath(); cx.ellipse(0,2,18,15,0,0,7); cx.fill(); cx.fillStyle='#2f7a34'; cx.fillRect(-2,-16,4,7); cx.fillStyle='#2a1808'; cx.beginPath(); cx.moveTo(-8,-2); cx.lineTo(-3,3); cx.lineTo(-10,3); cx.fill(); cx.beginPath(); cx.moveTo(8,-2); cx.lineTo(3,3); cx.lineTo(10,3); cx.fill(); cx.fillRect(-6,7,12,3)}
+  else if(f.kind==='bones'){cx.strokeStyle='#f4f0e6'; cx.lineWidth=4; cx.beginPath(); cx.moveTo(0,-8); cx.lineTo(0,12); cx.moveTo(-10,0); cx.lineTo(10,0); cx.stroke(); cx.fillStyle='#f4f0e6'; cx.beginPath(); cx.arc(0,-14,8,0,7); cx.fill(); cx.fillStyle='#1a1240'; cx.fillRect(-4,-16,3,3); cx.fillRect(2,-16,3,3)}
+  else {cx.fillStyle=f.kind==='boss'?'#6d3bb5':'#7a4ad6'; cx.beginPath(); cx.moveTo(0,-8); cx.lineTo(f.r,16); cx.lineTo(-f.r,16); cx.fill(); cx.fillStyle='#f0c7a0'; cx.beginPath(); cx.arc(0,-10,f.kind==='boss'?12:8,0,7); cx.fill(); cx.fillStyle='#2a1848'; cx.beginPath(); cx.moveTo(-12,-14); cx.lineTo(0,-32-(f.kind==='boss'?8:0)); cx.lineTo(12,-14); cx.fill(); cx.fillStyle='#f0c7a0'; cx.fillRect(-14,-16,28,4); cx.fillStyle='#1a1240'; cx.beginPath(); cx.arc(-3,-11,1.6,0,7); cx.arc(4,-11,1.6,0,7); cx.fill()}
+  if(f.flash>0){cx.fillStyle='rgba(255,255,255,.55)'; cx.beginPath(); cx.arc(0,0,f.r,0,7); cx.fill()}
   cx.restore();
+  if(f.kind==='boss'||f.elite){cx.fillStyle='#2a1848'; cx.fillRect(f.x-22,f.y-f.r-18,44,5); cx.fillStyle='#ff7ad9'; cx.fillRect(f.x-22,f.y-f.r-18,44*Math.max(0,f.hp/f.max),5)}
 }
 function drawBattle(){
-  cx.drawImage(farmBg||bg,0,0,W,H);
-  if(!B){return}
-  B.seeds.forEach(s=>{cx.fillStyle='#ffe066';cx.beginPath();cx.ellipse(s.x,s.y,5,7,.4,0,7);cx.fill()});
-  B.shots.forEach(s=>{cx.fillStyle=s.col||'#8d5a32';cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()});
-  B.foes.forEach(drawFoe);
-  if(B.buddy){drawAnimal(B.x-26,B.y+16,B.face,'chicken')}
-  if(B.inv<=0||Math.floor(battleNow*12)%2===0)drawAnimal(B.x,B.y,B.face,B.animal);
-  if(B.touch){cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=3;cx.beginPath();cx.arc(B.touch.x,B.touch.y,22,0,7);cx.stroke()}
-  bparts.forEach(p=>{cx.globalAlpha=Math.min(1,p.life*3);cx.fillStyle=p.c;cx.fillRect(p.x-3,p.y-3,6,6)});cx.globalAlpha=1;
-  bpops.forEach(p=>{cx.globalAlpha=Math.min(1,p.life*2);cx.font='800 22px "Baloo 2",system-ui';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#3a2a12';cx.strokeText(p.txt,p.x,p.y);cx.fillStyle=p.col;cx.fillText(p.txt,p.x,p.y)});cx.globalAlpha=1;
-  if(state==='battle'&&B.t>B.len-4){cx.fillStyle='rgba(58,42,18,.78)';const msg=W<520?'Drag to move. It attacks by itself!':'Drag or use WASD. Your animal attacks by itself!';cx.font='800 '+(W<520?16:22)+'px "Baloo 2",system-ui';cx.textAlign='center';const tw=Math.min(W-24,cx.measureText(msg).width+28);cx.fillRect(W/2-tw/2,H-52,tw,32);cx.fillStyle='#fff6d8';cx.fillText(msg,W/2,H-30)}
+  if(window.Battle3D)Battle3D.render(B,battleNow,state);
+  const ox=window.Battle3D&&Battle3D.octx;
+  if(!ox)return;
+  ox.clearRect(0,0,W,H);
+  if(!B)return;
+  bpops.forEach(p=>{
+    const s=Battle3D.project(p.x,1.1,p.y); if(!s)return;
+    ox.globalAlpha=Math.min(1,p.life*2); ox.font='800 22px "Baloo 2",system-ui'; ox.textAlign='center';
+    ox.lineWidth=4; ox.strokeStyle='#1a1030'; ox.strokeText(p.txt,s.x,s.y); ox.fillStyle=p.col; ox.fillText(p.txt,s.x,s.y);
+  });
+  ox.globalAlpha=1;
+  if(state==='battle'&&B.t>B.len-4){
+    const msg=W<520?'Drag to move. Weapons fire by themselves!':'Drag or use WASD. Weapons fire by themselves!';
+    ox.font='800 '+(W<520?16:22)+'px "Baloo 2",system-ui'; ox.textAlign='center';
+    const tw=Math.min(W-24,ox.measureText(msg).width+28);
+    ox.fillStyle='rgba(26,16,48,.78)'; ox.fillRect(W/2-tw/2,H-52,tw,32);
+    ox.fillStyle='#fff6d8'; ox.fillText(msg,W/2,H-30);
+  }
 }
 function deepEq(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function snapDiff(a,b,path){

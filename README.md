@@ -21,7 +21,7 @@ An original space-shooter for practising fractions. Each of the 8 planets teache
 
 Controls: tap or click a lane, or use the arrow keys and Space (1 to 4 also pick a lane). Progress is saved in the browser.
 
-During question 5, the run announces **Switching to battle mode!** and pauses that math question. Steer a chicken, duck, pig, or sheep with WASD, the arrow keys, or a finger drag. The animal attacks on its own. After about 30 seconds, **Switching back to math mode** restores the same question, timer, score, and streak. A lost battle never costs math progress.
+During question 5, the run announces **Switching to battle mode!** and pauses that math question. A chicken fights kid-friendly Halloween witches and spooky creatures with visible weapons that level up. Steer with WASD, the arrow keys, or a finger drag. After the battle, **Switching back to math mode** restores the same question, timer, score, and streak. A lost battle never costs math progress.
 
 The full concept ladder and mastery rules are in [lesson-plan.md](lesson-plan.md).
 
