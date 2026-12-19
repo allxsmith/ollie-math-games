@@ -103,7 +103,7 @@ A battle ends when any of these happens:
 | --- | --- | --- |
 | Time up | Round timer hits 0 (survive) | Victory sting, then return announcement |
 | Hearts empty | Animal HP reaches 0 | Soft “tuckered out” card, then return announcement |
-| Player skips | Pause → “Back to math” (see open questions) | Return announcement, no battle bonus |
+| Player quits | Pause → Back to map | Run is dropped, same as quitting a math run today |
 
 Return sequence:
 
