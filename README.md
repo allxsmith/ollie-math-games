@@ -27,6 +27,6 @@ The full concept ladder and mastery rules are in [lesson-plan.md](lesson-plan.md
 
 ## How it's built
 
-The math game lives in `index.html`. Battle mode draws 2D pixel sprites from `battle2d.js` on the same canvas. There is no build step. Pushing to `main` runs `.github/workflows/pages.yml`, which publishes the site to GitHub Pages.
+The math game lives in `index.html`. Battle mode draws 2D pixel sprites from `battle_sprites.js` and `battle2d.js` on the same canvas. There is no build step. Pushing to `main` runs `.github/workflows/pages.yml`, which publishes the site to GitHub Pages.
 
 Exact-resume check: open `index.html?resumeTest=1`. The page prints `RESUME PASS` when the math snapshot matches after a battle pause.

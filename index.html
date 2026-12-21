@@ -125,6 +125,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 </head>
 <body>
 <canvas id="cv"></canvas>
+<script src="battle_sprites.js"></script>
 <script src="battle2d.js"></script>
 
 <div id="map" class="screen">
@@ -835,13 +836,13 @@ function startBattle(){
   }
   B={t:len,len,hp,maxHp:hp,xp:0,lv:1,need:10,kills:0,speed:118,magnet:78,
     x:0,y:0,vx:0,vy:0,face:1,aim:0,inv:1.2,spawn:.2,touch:null,
-    shots:[],foes:[],gems:[],arcs:[],beams:[],props,
+    shots:[],foes:[],gems:[],arcs:[],beams:[],sparks:[],booms:[],props,
     weapons:{whip:1,cannon:0,nade:0,orbit:0,aura:0,wand:0,bolt:0,axe:0},
     cd:{whip:0,cannon:0,nade:0,wand:0,bolt:0,axe:0,aura:0},
     flash:0,boss:false,over:false,won:false,walk:0};
   bpops.length=0;battleNow=0;
   state='battle';$('#bhud').hidden=false;updateBattleHud();
-  for(let i=0;i<36;i++)spawnFoe();
+  for(let i=0;i<(W<520?70:56);i++)spawnFoe();
   if(/[?&]horde=1/.test(location.search)){for(let i=0;i<220;i++)spawnFoe()}
 }
 function updateBattleHud(){
@@ -872,10 +873,15 @@ function nearestFoe(){let best=null,bd=1e9;if(!B)return null;B.foes.forEach(f=>{
 function hurtFoe(f,dmg,kx,ky){
   if(!f||f.hp<=0)return;
   f.hp-=dmg; f.flash=.12; f.kx=(f.kx||0)+(kx||0); f.ky=(f.ky||0)+(ky||0);
-  bpops.push({x:f.x,y:f.y,txt:String(dmg),life:.5,col:'#fff6a8'});
+  if(!f.popAt||battleNow-f.popAt>.28){
+    f.popAt=battleNow;
+    if(bpops.length<18)bpops.push({x:f.x,y:f.y,txt:String(dmg),life:.38,col:'#fff6a8'});
+  }
   if(f.hp<=0){
     B.kills++; B.gems.push({x:f.x,y:f.y,v:f.kind==='boss'?8:f.elite?3:1});
-    B.puffs=(B.puffs||[]); B.puffs.push({x:f.x,y:f.y,life:.28});
+    B.sparks=B.sparks||[];
+    const cols=['#ffe08a','#ff9bff','#9be7ff','#ffb347','#fff'];
+    for(let i=0;i<7;i++)B.sparks.push({x:f.x,y:f.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,life:.22,col:cols[i%cols.length]});
     if(f.kind==='boss'||f.elite)B.shake=Math.max(B.shake||0,6);
     if(f.kind==='boss')finishBattle(true);
   }
@@ -926,12 +932,16 @@ function battleUpdate(dt){
     if(s.kind==='axe'){s.age=(s.age||0)+dt; if(s.age>.4){s.vx+=(B.x-s.x)*5*dt; s.vy+=(B.y-s.y)*5*dt}}
     s.x+=s.vx*dt; s.y+=s.vy*dt;
     let hit=false;
-    for(const f of B.foes){if(f.hp<=0)continue; if(Math.hypot(s.x-f.x,s.y-f.y)<f.r+s.r){hurtFoe(f,s.dmg,s.vx*.08,s.vy*.08); hit=true; if(s.kind==='nade'){B.foes.forEach(o=>{if(o.hp>0&&Math.hypot(o.x-s.x,o.y-s.y)<46)hurtFoe(o,s.dmg,0,-20)})} if(!s.pierce)break}}
+    for(const f of B.foes){if(f.hp<=0)continue; if(Math.hypot(s.x-f.x,s.y-f.y)<f.r+s.r){hurtFoe(f,s.dmg,s.vx*.08,s.vy*.08); hit=true; if(s.kind==='nade'){B.booms=B.booms||[];B.booms.push({x:s.x,y:s.y,life:.28});B.shake=Math.max(B.shake||0,5);B.foes.forEach(o=>{if(o.hp>0&&Math.hypot(o.x-s.x,o.y-s.y)<52)hurtFoe(o,s.dmg,0,-20)})} if(!s.pierce)break}}
     if((hit&&!s.pierce)||s.life<=0)B.shots.splice(i,1);
   }
   B.arcs=B.arcs.filter(a=>(a.life-=dt)>0);
   B.beams=B.beams.filter(a=>(a.life-=dt)>0);
-  if(B.puffs)B.puffs=B.puffs.filter(p=>(p.life-=dt)>0);
+  if(B.sparks){
+    B.sparks.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});
+    B.sparks=B.sparks.filter(p=>p.life>0);
+  }
+  if(B.booms)B.booms=B.booms.filter(b=>(b.life-=dt)>0);
   for(const f of B.foes){
     if(f.hp<=0)continue;
     if(Math.hypot(f.x-B.x,f.y-B.y)<f.r+12&&B.inv<=0){B.hp--;B.inv=1.1;B.flash=.16;sfx('hurt'); if(B.hp<=0){finishBattle(false);return}}
@@ -946,13 +956,10 @@ function battleUpdate(dt){
   updateBattleHud();
 }
 function spawnFoe(force){
-  const t=B.len-B.t, pool=['bat','zombie'];
-  if(t>6)pool.push('cat','ghost');
-  if(t>12)pool.push('bones','pumpkin');
-  if(t>18)pool.push('witch');
+  const pool=['bat','bat','zombie','cat','ghost','bones','pumpkin','witch'];
   const kind=force||pick(pool), spec=FOES[kind];
-  const ang=Math.random()*Math.PI*2, dist=Math.max(W,H)/(W<520?4:5)*(0.55+Math.random()*0.2)+16;
-  const elite=!force&&t>14&&Math.random()<.08;
+  const ang=Math.random()*Math.PI*2, dist=Math.max(W,H)/(W<520?3:4)*(W<520?0.36:0.55+Math.random()*0.18)+12;
+  const elite=!force&&(B.len-B.t)>14&&Math.random()<.08;
   const hp=spec.hp+(elite?5:0)+G.l;
   B.foes.push({kind,x:B.x+Math.cos(ang)*dist,y:B.y+Math.sin(ang)*dist,hp,max:hp,speed:spec.speed*(G.l===0?.85:1)*(elite?1.08:1),r:spec.r*(elite?1.3:1)*(kind==='boss'?1.6:1),flash:0,p:Math.random()*6,elite:!!elite,kx:0,ky:0});
 }
