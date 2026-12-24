@@ -21,12 +21,34 @@ An original space-shooter for practising fractions. Each of the 8 planets teache
 
 Controls: tap or click a lane, or use the arrow keys and Space (1 to 4 also pick a lane). Progress is saved in the browser.
 
-During question 5, the run announces **Switching to battle mode!** and pauses that math question. Steer a chicken, duck, pig, or sheep with WASD, the arrow keys, or a finger drag. The animal attacks on its own. After about 30 seconds, **Switching back to math mode** restores the same question, timer, score, and streak. A lost battle never costs math progress.
+### Battle breaks: Chickens vs Witches
+
+Every five questions the run pauses for a battle. Pick a hero, run around an endless farm, and let the weapons fire by themselves while witches, zombies and spiders pile in. Then the same math question comes back exactly as it was.
+
+![Egg Blaster in the pumpkin patch](docs/img/pumpkin-patch.jpg)
+
+| | |
+| --- | --- |
+| ![Picking a hero](docs/img/heroes.jpg) | ![Level up cards](docs/img/level-up.jpg) |
+| ![The Grand Witch on the hockey rink](docs/img/grand-witch.jpg) | ![The graveyard at night](docs/img/graveyard.jpg) |
+
+- **Fractions earn the time.** 50 seconds, plus 10 for each right answer. Five out of five also drops a golden egg.
+- **The night goes on.** Weapons, levels and the spot on the map are kept from one battle to the next, and so are the baddies' tougher waves.
+- **Losing costs no math.** The same question, clock, score and streak come back either way. A knockout only turns the night back a minute and makes the next battle a little gentler.
+- **Stars unlock heroes.** Three to start, nine in all.
+
+Battle controls: drag anywhere to run and tap with a second finger to dash, or use WASD or the arrow keys and Space. P or Esc pauses.
+
+**Grown-ups:** open the game with `#battle` on the end of the address to jump straight into a battle, or hold the button at the bottom of the map. Every hero is open there and nothing is saved.
+
+How it works and what to tune: [docs/battle-mode-plan.md](docs/battle-mode-plan.md).
 
 The full concept ladder and mastery rules are in [lesson-plan.md](lesson-plan.md).
 
 ## How it's built
 
-Everything is in one file, `index.html`: a canvas game with Web Audio music, no build step. Pushing to `main` runs `.github/workflows/pages.yml`, which publishes the site to GitHub Pages.
+No build step, no libraries and no image or sound files. `index.html` holds the fractions game and `battle/` holds the battle: plain scripts that sculpt the characters, draw them in 3D with WebGL and play the music. Pushing to `main` runs `.github/workflows/pages.yml`, which publishes the site to GitHub Pages.
 
-Exact-resume check: open `index.html?resumeTest=1`. The page prints `RESUME PASS` when the math snapshot matches after a battle pause.
+Exact-resume check: open `index.html?resumeTest=1`. The page prints `RESUME PASS` when every part of the math question matches after a battle.
+
+The characters come from [Ollie's First Game](https://github.com/Sbfoster01/ollies-first-game). They are sculpted again from scratch here, and none of its files are used.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Slice Squadron</title>
-<meta name="claude:search" content="Slice Squadron is an arcade space-shooter math game for practising fractions. You steer a little ship and blast the asteroid carrying the right answer while an original chiptune soundtrack speeds up with each run. Eight planets go from what a fraction is, through equivalent, comparing, simplifying, adding, subtracting and multiplying fractions, to mixed numbers, each with a short animated lesson, three faster runs, points, streaks, stars and level-complete celebrations. Like an educational blaster game crossed with a language-learning streak app.">
+<meta name="claude:search" content="Slice Squadron is an arcade fractions game with battle breaks. You blast the asteroid carrying the right answer, through eight planets from what a fraction is to mixed numbers. Every five questions you earn a survivor-style 3D battle: chickens against witches and zombies on an endless cartoon map, with weapons that fire by themselves, level-up cards and bosses. Then the same question comes back. Like an educational space blaster crossed with a horde survival game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -104,27 +104,16 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .pop{animation:pop .5s both}
 @keyframes pop{from{opacity:0;transform:scale(.3)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (max-width:600px){.side{align-items:flex-start}.pills{justify-content:flex-start}#hud .tag{font-size:12px}.dots span{width:11px;height:11px}#bhud .bar{gap:6px}#bhearts{font-size:20px;min-width:0}#bxp{flex:1 1 100%;order:6}#bmeta{order:7}}
-#bhud{position:fixed;left:0;right:0;top:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) 10px 10px;z-index:2;background:linear-gradient(#1d3b24ee,#1d3b2400)}
-#bhud .bar{pointer-events:none}
-#bhud button{pointer-events:auto;background:#fff6d8;color:#3a2a12;box-shadow:0 3px 0 #c4a574}
-#bhud button.ghost{background:rgba(255,246,216,.92);color:#3a2a12;border:0}
-#bhearts{font-size:26px;letter-spacing:1px;color:#ff5d7a;text-shadow:0 2px 0 #3a2a12;min-width:110px}
-#btimer{font:800 20px "Baloo 2",system-ui;color:#3a2a12;background:#ffe066;border-radius:999px;padding:4px 10px;min-width:64px;text-align:center}
-#bxp{flex:1;min-width:90px;height:16px;border-radius:999px;background:rgba(58,42,18,.35);border:2px solid rgba(255,246,216,.7);overflow:hidden}
-#bxp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe066,#ff8a3d)}
-#bmeta{font:800 14px Nunito,system-ui;color:#fff6d8;text-shadow:0 1px 0 #3a2a12}
-.animals{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.animals button{min-width:92px;background:#fff6d8;color:#3a2a12;box-shadow:0 4px 0 #c4a574}
-.animals button.on{outline:3px solid #5cf2a0}
-.upgrades{display:grid;gap:10px;margin-top:12px}
-.upgrades button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff6d8;color:#3a2a12;box-shadow:0 4px 0 #c4a574}
-.upgrades button span{font:700 14px Nunito,system-ui}
+@media (max-width:600px){.side{align-items:flex-start}.pills{justify-content:flex-start}#hud .tag{font-size:12px}.dots span{width:11px;height:11px}}
+#btgl,#bthud{z-index:10}
+#testBtn{--h:0%;background:linear-gradient(90deg,rgba(57,213,255,.55) var(--h),rgba(255,255,255,.1) var(--h));-webkit-touch-callout:none;touch-action:none}
 #testOut{position:fixed;left:8px;bottom:8px;z-index:5;background:#000c;color:#fff;padding:8px 10px;border-radius:10px;font:700 13px Nunito,system-ui;max-width:90vw}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<canvas id="btgl" hidden></canvas>
+<canvas id="bthud" hidden aria-label="Chickens vs Witches battle"></canvas>
 
 <div id="map" class="screen">
   <div class="wrap">
@@ -144,9 +133,9 @@ button:disabled{opacity:.4;cursor:default;transform:none}
       <p>Every planet starts with a short animated lesson. Then come three runs of 10 questions: <b>Cadet</b>, <b>Pilot</b> and <b>Ace</b>. Each run is faster, the music speeds up, and the hints fade away.</p>
       <p>Get <b>8 of 10</b> right to clear a run (9 earns two stars, 10 earns three). Clear the Ace run to master the planet and unlock the next lesson. Wrong answers never end the game: the coach shows the right answer and why.</p>
       <p>Controls: tap a lane to fly there and fire. On a keyboard, use the arrow keys and Space, or press 1 to 4.</p>
-      <p>Partway through a run, battle mode pauses the math question. Steer a farm animal with WASD, the arrow keys, or by dragging on a phone. The animal attacks by itself. When the barn is safe, the same math question comes back with the same timer.</p>
-      <div class="animals" id="animals"></div>
-      <div class="btns" style="justify-content:flex-start"><button class="ghost" id="resetBtn">Reset progress</button></div>
+      <p><b>Battles:</b> every 5 questions earn time in <b>Chickens vs Witches</b>. Each right answer adds 10 seconds, and 5 out of 5 adds a golden egg. Your hero, weapons and level carry on from battle to battle. Stars unlock new heroes.</p>
+      <p>In a battle, drag anywhere to run (or use the arrow keys or WASD). Weapons fire on their own. Tap Dash, or press Space, to zoom through trouble.</p>
+      <div class="btns" style="justify-content:flex-start"><button class="ghost" id="testBtn">Grown-ups: hold to test a battle</button><button class="ghost" id="resetBtn">Reset progress</button></div>
     </div>
   </div>
 </div>
@@ -163,21 +152,15 @@ button:disabled{opacity:.4;cursor:default;transform:none}
   <div id="prompt"><div id="ptext"></div><div id="hint" hidden></div></div>
 </div>
 
-<div id="bhud" hidden>
-  <div class="bar">
-    <button class="ghost" id="bpauseBtn">Pause</button>
-    <span class="tag" id="banimal">Chicken</span>
-    <span id="bhearts"></span>
-    <span id="btimer">30</span>
-    <div id="bxp"><i id="bxpfill"></i></div>
-    <span id="bmeta">Lv 1</span>
-    <button class="ghost muteBtn">Sound on</button>
-  </div>
-</div>
-
 <div id="modal" hidden><div class="card" id="mc"></div></div>
 <div id="testOut" hidden></div>
 
+<script src="battle/gl.js"></script>
+<script src="battle/models.js"></script>
+<script src="battle/world.js"></script>
+<script src="battle/game.js"></script>
+<script src="battle/sound.js"></script>
+<script src="battle/ui.js"></script>
 <script>
 {
 // ---------- helpers ----------
@@ -403,8 +386,7 @@ function load(){
   s.stars=WORLDS.map((_,i)=>[0,1,2].map(j=>+(st[i]&&st[i][j])||0));
   s.seen=Array.isArray(s.seen)?s.seen:[];
   s.muted=!!s.muted;s.xp=+s.xp||0;s.days=+s.days||0;s.day=typeof s.day=='string'?s.day:'';s.best=+s.best||0;
-  s.animal=['chicken','duck','pig','sheep'].includes(s.animal)?s.animal:'chicken';
-  s.farmStars=+s.farmStars||0;
+  delete s.animal;delete s.farmStars;
   return s;
 }
 const S=load();
@@ -440,14 +422,7 @@ function playStep(s,t){
   if(i==2||i==6)noise(t,.12,.22,'highpass',1800,A.mu);
   noise(t,.035,.06,'highpass',7000,A.mu);
 }
-function playBattleStep(s,t){
-  const e=30/A.bpm,i=s&7,bass=[48,48,55,53,48,52,55,50][s>>3];
-  if(i%2===0)osc('square',hz(72+(i===4?3:0)),0,t,e*.7,.06,A.mu);
-  osc('triangle',hz(i%2?bass+12:bass),0,t,e*.8,.2,A.mu);
-  if(i===0||i===4)osc('sine',140,50,t,.12,.45,A.mu);
-  if(i===2||i===6)noise(t,.08,.16,'highpass',2200,A.mu);
-}
-function sched(){const c=A.ctx;if(!c)return;if(A.nt<c.currentTime-.2)A.nt=c.currentTime+.05;while(A.nt<c.currentTime+.15){if(mathFrozen)playBattleStep(A.bstep||0,A.nt);else playStep(A.step,A.nt);A.nt+=30/A.bpm;if(mathFrozen)A.bstep=((A.bstep||0)+1)%64;else A.step=(A.step+1)%64}}
+function sched(){const c=A.ctx;if(!c||state=='battle')return;if(A.nt<c.currentTime-.2)A.nt=c.currentTime+.05;while(A.nt<c.currentTime+.15){playStep(A.step,A.nt);A.nt+=30/A.bpm;A.step=(A.step+1)%64}}
 function aStart(){aInit();if(!A.ctx)return;if(A.ctx.state=='suspended')A.ctx.resume();if(A.on)return;A.on=true;A.step=0;A.nt=A.ctx.currentTime+.06;setInterval(sched,25)}
 function sfx(n){
   if(!A.ctx)return;const t=A.ctx.currentTime+.01,f=A.fx;
@@ -458,22 +433,14 @@ function sfx(n){
     if(n=='bad')osc('sawtooth',220,110,t,.35,.1,f);
     if(n=='win')[72,76,79,84,88,91,96].forEach((m,i)=>osc('square',hz(m),0,t+i*.09,.16,.09,f));
     if(n=='tick')osc('square',hz(96),0,t,.04,.04,f);
-    if(n=='peck')osc('square',880,420,t,.08,.08,f);
-    if(n=='hurt')osc('sawtooth',180,90,t,.22,.09,f);
-    if(n=='seed')osc('triangle',660,990,t,.1,.07,f);
-    if(n=='level')[76,80,83,88].forEach((m,i)=>osc('square',hz(m),0,t+i*.06,.1,.08,f));
-    if(n=='howdy')[67,71,74,79].forEach((m,i)=>osc('square',hz(m),0,t+i*.08,.12,.08,f));
-    if(n=='barn')[72,76,79,84].forEach((m,i)=>osc('triangle',hz(m),0,t+i*.09,.14,.09,f));
   }catch(e){}
 }
 function setMute(m){S.muted=m;save();if(A.ctx)A.m.gain.setValueAtTime(m?0:.9,A.ctx.currentTime);document.querySelectorAll('.muteBtn').forEach(b=>b.textContent=m?'Sound off':'Sound on')}
 
 // ---------- canvas world ----------
 const cv=$('#cv'),cx=cv.getContext('2d');
-let W=0,H=0,DPR=1,bg=null,farmBg=null,state='map',G=null,now=0;
-let mathFrozen=false,mathSnap=null,battleUsed=false,barnBonus=0,B=null,battleNow=0;
-const keys={},bparts=[],bpops=[];
-let farmPick=null;
+let W=0,H=0,DPR=1,bg=null,state='map',G=null,now=0;
+let mathFrozen=false,mathSnap=null,battleUsed=false;
 const stars=[],parts=[],pops=[],bullets=[],ship={x:0,tx:0};
 for(let i=0;i<140;i++)stars.push({x:Math.random(),y:Math.random(),z:.25+Math.random()*.75});
 function makeBg(){
@@ -484,7 +451,7 @@ function makeBg(){
   b.fillStyle=pg;b.beginPath();b.arc(px,py,pr,0,7);b.fill();
   b.strokeStyle='rgba(255,207,51,.35)';b.lineWidth=4;b.beginPath();b.ellipse(px,py,pr*1.5,pr*.28,-.25,Math.PI,2*Math.PI);b.stroke();
 }
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);makeBg();makeFarmBg();if(mathFrozen){if(B)B.resized=true;return}if(G)G.top=$('#hud').getBoundingClientRect().bottom}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);makeBg();if(battle&&battle.on)battle.resize();if(mathFrozen)return;if(G)G.top=$('#hud').getBoundingClientRect().bottom}
 const shipY=()=>H-78;
 function geom(){const k=G.k,lw=W/k,r=Math.min(lw*.45,92,H*.13);return {k,lw,r,sy:G.top+r+8,ey:shipY()-46,lx:i=>lw*(i+.5)}}
 const rockY=(r,g)=>g.sy+Math.min(1.1,G.t/G.dur)*(g.ey-g.sy)-r.off*g.r;
@@ -529,16 +496,13 @@ function drawShip(x,y){
 }
 
 function update(dt){
-  if(mathFrozen){battleUpdate(dt);return}
   const sp=state=='play'&&G?1+G.l*.5+G.qi*.04:.5;
   stars.forEach(s=>{s.y+=s.z*sp*dt*.12;if(s.y>1){s.y=0;s.x=Math.random()}});
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.sq){p.vx*=.97;p.vy*=.97}else p.rot+=dt*6;p.life-=dt;if(p.life<=0||p.y>H+30)parts.splice(i,1)}
   for(let i=pops.length-1;i>=0;i--){pops[i].y-=50*dt;pops[i].life-=dt;if(pops[i].life<=0)pops.splice(i,1)}
   if(state=='play'&&G)tick(dt);
-  maybeStartBattle();
 }
 function draw(){
-  if(mathFrozen){drawBattle();return}
   cx.drawImage(bg,0,0,W,H);
   stars.forEach(s=>{cx.fillStyle=`rgba(255,255,255,${.35+s.z*.6})`;const r=s.z*1.8;cx.fillRect(s.x*W,s.y*H,r,r*(state=='play'?1+s.z*3:1))});
   if(G&&state!='map'){
@@ -555,12 +519,17 @@ function draw(){
   pops.forEach(p=>{cx.globalAlpha=Math.min(1,p.life*2);cx.font=`800 ${p.size}px "Baloo 2",system-ui`;cx.textAlign='center';cx.lineWidth=5;cx.strokeStyle='#1a1240';cx.strokeText(p.txt,p.x,p.y);cx.fillStyle=p.col;cx.fillText(p.txt,p.x,p.y)});cx.globalAlpha=1;
 }
 let last=performance.now();
-function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;if(!mathFrozen)now+=dt;update(dt);draw();requestAnimationFrame(frame)}
+function frame(ts){
+  const ms=ts-last,dt=Math.min(.05,Math.max(0,ms/1000));last=ts;
+  if(battle&&battle.on){try{battle.frame(dt,ms)}catch(e){console.error(e);battle.close();battleOK=false;const o=battle.o;o.onEnd&&o.onEnd({error:true})}}
+  else{if(!mathFrozen){now+=dt;update(dt)}draw()}
+}
+function loop(ts){frame(ts);requestAnimationFrame(loop)}
 
 // ---------- game logic ----------
 function startLevel(w,l){
   aStart();state='play';hideModal();$('#map').hidden=true;$('#hud').hidden=false;
-  battleUsed=false;barnBonus=0;mathFrozen=false;mathSnap=null;B=null;
+  battleUsed=false;mathFrozen=false;mathSnap=null;
   G={w,l,k:w==0?3:K[l],qi:0,res:[],score:0,streak:0,best:0,rocks:[],coach:(l==0&&!S.stars[w][0])?3:0,top:0};
   $('#lvlTag').textContent=`${WORLDS[w].name} · ${LV[l]}`;
   ship.x=W/2;G.lane=Math.floor(G.k/2);bullets.length=0;updateHud();nextQuestion();
@@ -576,6 +545,7 @@ function nextQuestion(){
   G.rocks=q.answers.map((a,i)=>({a,i,ok:i==q.correct,x:g.lx(i),off:Math.random()*.6,alpha:1,h:R(250,330),rot:Math.random()*6,
     shape:range(1,11).map(()=>.86+Math.random()*.2),cr:range(1,3).map(()=>[(Math.random()-.5)*1.1,(Math.random()-.5)*1.1,.08+Math.random()*.1])}));
   updateHud();
+  if(G.qi===5&&!battleUsed)midBattle();
 }
 function tick(dt){
   const g=geom();G.rocks.forEach(r=>r.x=g.lx(r.i));
@@ -625,7 +595,7 @@ function showExplain(){
 }
 function endLevel(){
   state='end';const {w,l}=G,c=G.res.filter(Boolean).length,st=c>=10?3:c>=9?2:c>=MASTER?1:0,firstMaster=st&&l==2&&!S.stars[w][2];
-  const bonus=st?st*100+(c==10?300:0):0,xpGain=G.score+bonus+barnBonus,oldRank=rank(S.xp);
+  const bonus=st?st*100+(c==10?300:0):0,xpGain=G.score+bonus,oldRank=rank(S.xp);
   S.xp+=xpGain;S.best=Math.max(S.best,G.score);
   if(S.day!=today()){S.days=S.day==yesterday()?S.days+1:1;S.day=today()}
   if(st>S.stars[w][l])S.stars[w][l]=st;save();
@@ -643,14 +613,18 @@ function endLevel(){
     body=`<p>You need <b>${MASTER} of ${N}</b> to clear this run. Every try makes it stick. Let's go again!</p>`;
     btns=`<button id="b2">Try again</button><button class="ghost" id="b4">Watch the lesson</button><button class="ghost" id="b3">Map</button>`;
   }
-  modal(`<div class="kick">${WORLDS[w].name} · ${LV[l]}</div><h2>${head}</h2><div class="big-stars">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}" style="animation-delay:${.2+i*.25}s">★</i>`).join('')}</div>
-    <div class="stats"><div><b>${c}/${N}</b><span>correct</span></div><div><b id="xpc">0</b><span>XP earned</span></div><div><b>${G.best}</b><span>best streak</span></div></div>${barnBonus?`<p>Barn bonus <b>+${barnBonus} XP</b>. Math score stayed ${G.score}.</p>`:''}${body}
-    <p style="font-size:14px;color:#cfc8ff">${newRank} · ${S.xp} XP${nr?` · ${nr[0]-S.xp} XP to ${nr[1]}`:''} · ${S.days}-day streak</p><div class="btns">${btns}</div>`,m=>{
+  const fight=battleReady();if(fight)earn(5);
+  const card=first=>modal(`<div class="kick">${WORLDS[w].name} · ${LV[l]}</div><h2>${head}</h2><div class="big-stars">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}" style="animation-delay:${.2+i*.25}s">★</i>`).join('')}</div>
+    <div class="stats"><div><b>${c}/${N}</b><span>correct</span></div><div><b id="xpc">${first?0:xpGain}</b><span>XP earned</span></div><div><b>${G.best}</b><span>best streak</span></div></div>${body}
+    <p style="font-size:14px;color:#cfc8ff">${newRank} · ${S.xp} XP${nr?` · ${nr[0]-S.xp} XP to ${nr[1]}`:''} · ${S.days}-day streak</p>${first&&fight?`<div class="btns"><button id="bb" style="background:var(--g);box-shadow:0 4px 0 #1f9a5c;font-size:22px">Battle! ${secs(Nt.bank)}${Nt.gold?' + golden egg':''}</button></div>`:''}<div class="btns">${btns}</div>`,m=>{
     const b=id=>m.querySelector(id);
+    if(b('#bb'))b('#bb').onclick=()=>endBattle(()=>card(false));
     if(b('#b1'))b('#b1').onclick=()=>{if(firstMaster||l==2){const nw=w+1;S.seen[nw]=1;save();startLesson(nw,()=>startLevel(nw,0))}else startLevel(w,l+1)};
     b('#b2').onclick=()=>startLevel(w,l);b('#b3').onclick=showMap;if(b('#b4'))b('#b4').onclick=()=>startLesson(w,()=>startLevel(w,l));
-    let v=0;const el=b('#xpc'),step=Math.max(1,Math.ceil(xpGain/40)),iv=setInterval(()=>{v=Math.min(xpGain,v+step);el.textContent=v;if(v%3==0)sfx('tick');if(v>=xpGain)clearInterval(iv)},30);
+    if(!first)return;
+    let v=0;const el=b('#xpc'),step=Math.max(1,Math.ceil(xpGain/40)),iv=setInterval(()=>{v=Math.min(xpGain,v+step);el.textContent=v;if(v%3==0)sfx('tick');if(v>=xpGain||!el.isConnected)clearInterval(iv)},30);
   });
+  card(true);
 }
 
 // ---------- screens ----------
@@ -659,11 +633,10 @@ function hideModal(){$('#modal').hidden=true;$('#mc').innerHTML=''}
 const orb=(w,sz)=>`<span class="orb" style="${sz?`width:${sz}px;height:${sz}px;`:''}background:radial-gradient(circle at 32% 30%,#fff9 0,${WORLDS[w].col} 38%,#2a1460 110%)"></span>`;
 const starRow=(s,big)=>`<span class="stars">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}">★</i>`).join('')}</span>`;
 function showMap(){
-  state='map';G=null;mathFrozen=false;mathSnap=null;B=null;battleUsed=false;hideModal();$('#hud').hidden=true;$('#bhud').hidden=true;$('#map').hidden=false;A.bpm=112;A.battle=false;
+  state='map';G=null;mathFrozen=false;mathSnap=null;battleUsed=false;hideModal();$('#hud').hidden=true;$('#map').hidden=false;A.bpm=112;
   const nu=nextUp(),total=S.stars.flat().reduce((a,b)=>a+b,0),nr=nextRank(S.xp);
-  $('#pills').innerHTML=`<span class="pill">${rank(S.xp)} · <b>${S.xp} XP</b></span><span class="pill fire">Streak <b>${S.days} day${S.days==1?'':'s'}</b></span><span class="pill">Stars <b>${total}/${WORLDS.length*9}</b></span>`;
+  $('#pills').innerHTML=`<span class="pill">${rank(S.xp)} · <b>${S.xp} XP</b></span><span class="pill fire">Streak <b>${S.days} day${S.days==1?'':'s'}</b></span><span class="pill">Stars <b>${total}/${WORLDS.length*9}</b></span>${Nt.save?`<span class="pill">Coop level <b>${Nt.save.lv}</b></span>`:''}`;
   $('#goBtn').textContent=!S.xp?'Start mission':nu?`Continue: ${WORLDS[nu[0]].name} ${LV[nu[1]]}`:'Free play';
-  renderAnimals();
   $('#planets').innerHTML=WORLDS.map((wd,w)=>{const open=worldOpen(w),s=S.stars[w].reduce((a,b)=>a+b,0),isNext=nu&&nu[0]==w;
     return `<button class="pl${open?'':' locked'}${isNext?' next':''}" data-w="${w}">${orb(w)}<small>Planet ${w+1}${open?'':' · locked'}</small><h3>${wd.name}</h3><span class="cn">${wd.cn}</span><span class="stars">${range(1,9).map(i=>`<i class="${i<=s?'on':''}">★</i>`).join('')}</span></button>`}).join('');
   document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const w=+b.dataset.w;if(worldOpen(w))openWorld(w);else popup(W/2,H/2,`Master ${WORLDS[w-1].name} first!`,'#ff5fa2',28)});
@@ -691,7 +664,7 @@ function startLesson(w,then){
   show();
 }
 function pause(){
-  if(mathFrozen){pauseBattle();return}
+  if(battle&&battle.on){battle.pause();return}
   if(state!='play')return;state='pause';
   modal(`<h2>Paused</h2><p>Your run is waiting. Question ${Math.min(N,G.qi+1)} of ${N}.</p><div class="btns"><button id="pk">Keep flying</button><button class="ghost" id="pm">Back to map</button></div>`,m=>{
     m.querySelector('#pk').onclick=()=>{hideModal();state='play'};m.querySelector('#pm').onclick=showMap});
@@ -699,19 +672,10 @@ function pause(){
 
 // ---------- input ----------
 cv.addEventListener('pointerdown',e=>{
-  if(mathFrozen){battlePointer(e,true);return}
   if(state!='play'||!G)return;e.preventDefault();laneFire(Math.floor(e.clientX/(W/G.k)));
 });
-cv.addEventListener('pointermove',e=>{if(mathFrozen)battlePointer(e,false)});
-cv.addEventListener('pointerup',e=>{if(B)B.touch=null});
-cv.addEventListener('pointercancel',()=>{if(B)B.touch=null});
 addEventListener('keydown',e=>{
-  keys[e.key]=true;
-  if(mathFrozen){
-    if(e.key=='Escape'||e.key=='p'||e.key=='P')pauseBattle();
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','A','d','D','w','W','s','S'].includes(e.key))e.preventDefault();
-    return;
-  }
+  if(battle&&battle.on){if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&battle.ui&&battle.ui.key(e))e.preventDefault();return}
   if(state=='play'&&G){
     const k=e.key;
     if(k=='ArrowLeft'||k=='a'||k=='A'){G.lane=Math.max(0,G.lane-1);e.preventDefault()}
@@ -721,42 +685,45 @@ addEventListener('keydown',e=>{
     else if(k=='Escape'||k=='p'||k=='P')pause();
   }
 });
-addEventListener('keyup',e=>{keys[e.key]=false});
+addEventListener('keyup',e=>{if(battle&&battle.keys)delete battle.keys[e.key]});
+addEventListener('blur',()=>{if(battle)battle.keys={}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('#bpauseBtn').onclick=pauseBattle;
 document.addEventListener('pointerdown',()=>{aStart()},{once:true});
 document.querySelectorAll('.muteBtn').forEach(b=>b.onclick=()=>{aStart();setMute(!S.muted)});
 $('#pauseBtn').onclick=pause;
 $('#goBtn').onclick=()=>{aStart();const nu=nextUp();if(nu)play(nu[0],nu[1]);else openWorld(WORLDS.length-1)};
-$('#resetBtn').onclick=()=>modal(`<h2>Reset progress?</h2><p>This clears all stars, XP and the streak on this device.</p><div class="btns"><button class="ghost" id="rn">Keep my progress</button><button id="ry" style="background:var(--p);box-shadow:0 4px 0 #a3205a">Reset</button></div>`,m=>{
+$('#resetBtn').onclick=()=>modal(`<h2>Reset progress?</h2><p>This clears all stars, XP, the streak and the battle hero on this device.</p><div class="btns"><button class="ghost" id="rn">Keep my progress</button><button id="ry" style="background:var(--p);box-shadow:0 4px 0 #a3205a">Reset</button></div>`,m=>{
   m.querySelector('#rn').onclick=hideModal;
-  m.querySelector('#ry').onclick=()=>{const mu=S.muted;try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,load(),{stars:WORLDS.map(()=>[0,0,0]),seen:[],xp:0,days:0,day:'',best:0,muted:mu});save();showMap()};
+  m.querySelector('#ry').onclick=()=>{const mu=S.muted;try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,load(),{stars:WORLDS.map(()=>[0,0,0]),seen:[],xp:0,days:0,day:'',best:0,muted:mu});save();Nt={save:null,bank:0,best:0,gold:false};saveNight();showMap()};
 });
 addEventListener('resize',resize);
 
-// ---------- battle mode: exact math pause, then farmyard survivor ----------
-const ANIMALS={
-  chicken:{name:'Chicken',speed:230,range:120,cd:.42,dmg:1,kind:'peck'},
-  duck:{name:'Duck',speed:205,range:150,cd:.62,dmg:1,kind:'splash'},
-  pig:{name:'Pig',speed:185,range:170,cd:.7,dmg:2,kind:'mud'},
-  sheep:{name:'Sheep',speed:200,range:110,cd:.55,dmg:1,kind:'puff'}
-};
-const PRED={
-  fox:{name:'Fox',hp:2,speed:52,r:18,col:'#e07a3d'},
-  raccoon:{name:'Raccoon',hp:2,speed:64,r:17,col:'#8d8a86'},
-  weasel:{name:'Weasel',hp:1,speed:88,r:14,col:'#c4a574'},
-  coyote:{name:'Coyote',hp:3,speed:58,r:20,col:'#b08968'},
-  hawk:{name:'Hawk',hp:2,speed:110,r:16,col:'#6b4a2b'}
-};
-const UPGRADES=[
-  {id:'rate',name:'Faster pecks',tip:'Attacks come sooner',apply:b=>b.rate*=.88},
-  {id:'reach',name:'Bigger splash',tip:'Hits a wider patch',apply:b=>b.reach*=1.15},
-  {id:'heart',name:'Extra heart',tip:'One more heart',apply:b=>{b.maxHp++;b.hp=Math.min(b.maxHp,b.hp+1)}},
-  {id:'feet',name:'Quick feet',tip:'Run faster',apply:b=>b.speed*=1.1},
-  {id:'magnet',name:'Seed magnet',tip:'Seeds fly to you',apply:b=>b.magnet*=1.35},
-  {id:'buddy',name:'Barnyard buddy',tip:'A chick helps peck',apply:b=>b.buddy=true}
-];
-const BLEN=[30,32,35], BHP=[6,5,4];
+// ---------- battle mode: right answers earn time in Chickens vs Witches (battle/*.js) ----------
+// 5 questions, a battle, 5 questions, a battle. The night (hero, weapons, level, clock) is saved between battles.
+const NKEY='slice-squadron-night-v1',BASE=50,PER=10,BANKMAX=150;
+function loadNight(){let n=null;try{n=JSON.parse(localStorage.getItem(NKEY))}catch(e){}if(!n||typeof n!='object')n={};
+  const s=n.save,BT=window.BT||{},own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),fit=(o,d,m)=>{const r={};if(o&&typeof o=='object')for(const k in o)if(own(d,k)&&+o[k]>0)r[k]=Math.min(m,Math.floor(+o[k]));return r};
+  if(s&&BT.HEROES&&own(BT.HEROES,s.hero)){for(const k of ['seed','t','x','z','lv','xp','kills','wins','boss'])s[k]=+s[k]||0;s.lv=Math.max(1,s.lv);s.weps=fit(s.weps,BT.WEPS,BT.MAXW);s.perks=fit(s.perks,BT.PERKS,5);s.sup=fit(s.sup,BT.WEPS,1);if(!Object.keys(s.weps).length)s.weps={[BT.HEROES[s.hero].wep]:1}}else n.save=null;
+  n.bank=Math.min(BANKMAX,Math.max(0,+n.bank||0));n.best=+n.best||0;n.gold=!!n.gold;return n}
+let Nt=loadNight(),battle=null,battleOK=null;
+function saveNight(){try{localStorage.setItem(NKEY,JSON.stringify(Nt))}catch(e){}}
+const starTotal=()=>S.stars.flat().reduce((a,b)=>a+b,0);
+function battleReady(){
+  if(battleOK!==null)return battleOK;
+  try{battle=new BT.Battle();battle.W=innerWidth;battle.H=innerHeight;battleOK=battle.attach($('#btgl'),$('#bthud'))}catch(e){console.error(e);battleOK=false}
+  return battleOK;
+}
+// bank the time earned by the last few answers
+function earn(from){const got=G.res.slice(from).filter(Boolean).length,n=G.res.length-from;Nt.bank=Math.min(BANKMAX,Nt.bank+BASE+PER*got);if(got===n&&n>=5)Nt.gold=true;saveNight();return {got,n}}
+const secs=n=>n+' seconds';
+function runBattle(o){
+  aStart();if(BT.sound&&A.ctx)BT.sound.init(A.ctx,A.mu,A.fx);BT.sound&&BT.sound.heat(()=>battle&&battle.g?battle.g.t/120:0);
+  battle.start(Object.assign({stars:starTotal(),lastHero:Nt.save?Nt.save.hero:Nt.hero,muted:()=>S.muted,toggleMute:()=>setMute(!S.muted),
+    onSave:(s,r)=>{Nt.save=s;Nt.hero=s.hero;Nt.best=Math.max(Nt.best,Math.floor(s.t));saveNight()}},o));
+}
+function endBattleView(){A.bpm=mathSnap?mathSnap.bpm:112;if(A.ctx)A.nt=A.ctx.currentTime+.06;last=performance.now()}
+function spendBank(){const b=Nt.bank,g=Nt.gold;Nt.bank=0;Nt.gold=false;saveNight();return [b,g]}
+
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function replaceArr(dst,src){dst.length=0;src.forEach(x=>dst.push(clone(x)))}
 function snapshotMath(){
@@ -770,194 +737,25 @@ function snapshotMath(){
     hudHidden:$('#hud').hidden, ptext:$('#ptext').innerHTML, hintHTML:$('#hint').innerHTML, hintHidden:$('#hint').hidden,
     dots:$('#dots').innerHTML, score:$('#score').textContent, combo:$('#combo').textContent, comboHidden:$('#combo').hidden,
     comboHot:$('#combo').classList.contains('hot'), lvlTag:$('#lvlTag').textContent,
-    bpm:A.bpm, step:A.step, audioOn:A.on, muted:S.muted, W, H, DPR,
+    bpm:A.bpm, step:A.step, audioOn:A.on, W, H, DPR,
     save:(()=>{try{return localStorage.getItem(KEY)}catch(e){return null}})()
   };
 }
-function mathView(s){
-  const o=clone(s);
-  if(S.muted!==s.muted){o.muted=S.muted}
-  if(o.W!==W||o.H!==H){o.W=W;o.H=H;o.DPR=DPR;if(o.G)o.G.top=G?G.top:o.G.top}
-  return o;
+// the math question is frozen from here until restoreMath()
+function freezeMath(){mathSnap=snapshotMath();mathFrozen=true;$('#hud').hidden=true;state='battle'}
+function midBattle(){
+  battleUsed=true;if(!battleReady())return;
+  const {got,n}=earn(G.res.length-5);freezeMath();sfx('win');
+  modal(`<div class="kick">${got} of ${n} right</div><h2>Battle time!</h2><p>The witches are back at the coop, and your right answers earned <b>${secs(Nt.bank)}</b> of battle.${Nt.gold?' All of them right? That’s a <b>golden egg</b> too!':''}</p><p>Question ${G.qi+1} will wait right here for you.</p><div class="btns"><button id="bgo">Let’s go!</button><button class="ghost" id="blater">Save it for later</button></div>`,m=>{
+    m.querySelector('#bgo').onclick=()=>{hideModal();const [t,g]=spendBank();runBattle({seconds:t,gold:g,save:Nt.save,quitLabel:'Stop and go back to fractions',text:{done:'Your weapons and levels are safe for next time.',ko:'Your flock is having a nap. Answer some fractions and they’ll wake up strong again!',wait:`Question ${mathSnap.G.qi+1} is waiting right where you left it.`,btn:'Back to fractions'},onEnd:restoreMath,onQuit:restoreMath})};
+    m.querySelector('#blater').onclick=restoreMath});
 }
-function makeFarmBg(){
-  farmBg=document.createElement('canvas');farmBg.width=W*DPR;farmBg.height=H*DPR;const b=farmBg.getContext('2d');b.scale(DPR,DPR);
-  const gr=b.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8fd3ff');gr.addColorStop(.45,'#b7e38a');gr.addColorStop(1,'#6fbf4a');b.fillStyle=gr;b.fillRect(0,0,W,H);
-  b.fillStyle='#f6d36b';b.beginPath();b.arc(W*.82,H*.16,Math.min(W,H)*.08,0,7);b.fill();
-  b.fillStyle='#c9844a';b.fillRect(W*.08,H*.18,Math.min(180,W*.28),Math.min(110,H*.16));
-  b.fillStyle='#a33b32';b.beginPath();b.moveTo(W*.06,H*.18);b.lineTo(W*.08+Math.min(180,W*.28)/2,H*.08);b.lineTo(W*.12+Math.min(180,W*.28),H*.18);b.fill();
-  b.fillStyle='#fff6d8';b.fillRect(W*.14,H*.24,28,36);
-  b.strokeStyle='rgba(90,60,20,.35)';b.lineWidth=4;
-  for(let x=0;x<W;x+=46){b.beginPath();b.moveTo(x,H*.42);b.lineTo(x,H*.5);b.stroke()}
-  b.beginPath();b.moveTo(0,H*.46);b.lineTo(W,H*.46);b.stroke();
-}
-function renderAnimals(){
-  const box=$('#animals'); if(!box)return;
-  box.innerHTML=Object.keys(ANIMALS).map(id=>`<button type="button" data-a="${id}" class="${S.animal===id?'on':''}">${ANIMALS[id].name}</button>`).join('');
-  box.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{S.animal=btn.dataset.a;save();renderAnimals()});
-}
-function battleEligible(){
-  if(!G||battleUsed||mathFrozen)return false;
-  if(state==='pause'||state==='end'||state==='map'||state==='lesson')return false;
-  if(G.qi===4&&state==='play'&&!G.resolved&&G.t>=1)return true;
-  if(G.qi===5&&G.res.length===5&&(state==='explain'||(state==='play'&&G.resolved)))return true;
-  return false;
-}
-function maybeStartBattle(){if(battleEligible())beginBattleSwitch(false)}
-function beginBattleSwitch(silent){
-  if(!G||battleUsed)return;
-  mathSnap=snapshotMath();
-  mathFrozen=true; battleUsed=true;
-  A.savedBpm=A.bpm; A.bpm=148; A.bstep=0; A.battle=true;
-  if(A.ctx)A.nt=A.ctx.currentTime+.05;
-  $('#hud').hidden=true; $('#bhud').hidden=true;
-  state='battleIntro';
-  const go=()=>{hideModal();startBattle()};
-  if(silent){go();return}
-  sfx('howdy');
-  modal(`<div class="kick">${WORLDS[G.w].name} · ${LV[G.l]}</div><h2>Switching to battle mode!</h2><p>Foxes are in the henhouse! Your math question will wait right here.</p><p>Steer with WASD, arrows, or drag. Your ${ANIMALS[S.animal].name.toLowerCase()} attacks by itself.</p><div class="btns"><button id="bgo">Let’s go!</button></div>`,m=>m.querySelector('#bgo').onclick=go);
-}
-function startBattle(){
-  const animal=ANIMALS[S.animal]||ANIMALS.chicken;
-  const len=BLEN[G.l], hp=BHP[G.l];
-  B={t:len,len,hp,maxHp:hp,xp:0,lv:1,need:4,kills:0,rate:1,reach:1,speed:animal.speed,magnet:70,buddy:false,
-    x:W/2,y:H*.62,vx:0,vy:0,face:1,cd:0,inv:1.2,spawn:1.6,touch:null,shots:[],foes:[],seeds:[],over:false,won:false,resized:false,animal:S.animal};
-  bparts.length=0;bpops.length=0;battleNow=0;
-  state='battle';$('#bhud').hidden=false;updateBattleHud();
-  if(!$('#testOut').hidden)B.t=Math.min(B.t,8);
-}
-function updateBattleHud(){
-  if(!B)return;
-  $('#banimal').textContent=ANIMALS[B.animal].name;
-  $('#bhearts').textContent='♥'.repeat(Math.max(0,B.hp))+'♡'.repeat(Math.max(0,B.maxHp-B.hp));
-  $('#btimer').textContent=Math.ceil(Math.max(0,B.t))+'s';
-  $('#bxpfill').style.width=Math.min(100,100*B.xp/B.need)+'%';
-  $('#bmeta').textContent='Lv '+B.lv+' · '+B.kills;
-}
-function pauseBattle(){
-  if(!mathFrozen||state!=='battle')return;
-  state='battlePause';
-  modal(`<h2>Paused</h2><p>The barn battle is waiting. Your math question is still frozen.</p><div class="btns"><button id="bk">Keep defending</button><button class="ghost" id="bm">Back to map</button></div>`,m=>{
-    m.querySelector('#bk').onclick=()=>{hideModal();state='battle'};
-    m.querySelector('#bm').onclick=showMap;
-  });
-}
-function battlePointer(e,down){
-  if(state!=='battle'||!B)return;
-  e.preventDefault();
-  B.touch={x:e.clientX,y:e.clientY};
-  if(down&&cv.setPointerCapture)try{cv.setPointerCapture(e.pointerId)}catch(err){}
-}
-function battleUpdate(dt){
-  battleNow+=dt;
-  for(let i=bparts.length-1;i>=0;i--){const p=bparts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)bparts.splice(i,1)}
-  for(let i=bpops.length-1;i>=0;i--){bpops[i].y-=40*dt;bpops[i].life-=dt;if(bpops[i].life<=0)bpops.splice(i,1)}
-  if(state!=='battle'||!B||B.over)return;
-  B.t-=dt; B.inv=Math.max(0,B.inv-dt); B.cd-=dt;
-  let ax=0,ay=0;
-  if(keys.ArrowLeft||keys.a||keys.A)ax--;
-  if(keys.ArrowRight||keys.d||keys.D)ax++;
-  if(keys.ArrowUp||keys.w||keys.W)ay--;
-  if(keys.ArrowDown||keys.s||keys.S)ay++;
-  if(B.touch){const dx=B.touch.x-B.x,dy=B.touch.y-B.y,d=Math.hypot(dx,dy);if(d>10){ax=dx/d;ay=dy/d}}
-  const len=Math.hypot(ax,ay)||1; if(ax||ay){ax/=len;ay/=len;B.face=ax<0?-1:ax>0?1:B.face}
-  B.vx+=(ax*B.speed-B.vx)*Math.min(1,dt*10);
-  B.vy+=(ay*B.speed-B.vy)*Math.min(1,dt*10);
-  B.x=Math.max(28,Math.min(W-28,B.x+B.vx*dt));
-  B.y=Math.max(90,Math.min(H-36,B.y+B.vy*dt));
-  B.spawn-=dt;
-  const cap=G.l===2?16:G.l===1?14:12;
-  if(B.spawn<=0&&B.foes.length<cap){
-    B.spawn=Math.max(G.l===0?.85:.6,(G.l===0?1.7:1.25)-B.kills*.012-(B.len-B.t)*.01);
-    spawnFoe();
-  }
-  B.foes.forEach(f=>{
-    if(f.kind==='hawk'&&f.tell>0){f.tell-=dt;return}
-    const dx=B.x-f.x,dy=B.y-f.y,d=Math.hypot(dx,dy)||1;
-    const wob=f.kind==='raccoon'?Math.sin(battleNow*6+f.p)*30:0;
-    f.x+=dx/d*f.speed*dt+wob*dt; f.y+=dy/d*f.speed*dt;
-    if(f.slow>0){f.slow-=dt}
-  });
-  if(B.cd<=0)autoAttack();
-  if(B.buddy&&B.foes.length)buddyPeck(dt);
-  for(let i=B.shots.length-1;i>=0;i--){
-    const s=B.shots[i]; s.x+=s.vx*dt; s.y+=s.vy*dt; s.life-=dt;
-    let hit=false;
-    for(const f of B.foes){if(f.hp<=0)continue;if(Math.hypot(s.x-f.x,s.y-f.y)<f.r+s.r){hurtFoe(f,s.dmg);hit=true;if(!s.pierce)break}}
-    if(hit&&!s.pierce||s.life<=0)B.shots.splice(i,1);
-  }
-  for(const f of B.foes){
-    if(f.hp<=0||f.tell>0)continue;
-    if(Math.hypot(f.x-B.x,f.y-B.y)<f.r+20&&B.inv<=0){
-      B.hp--; B.inv=1.45; sfx('hurt'); bpops.push({x:B.x,y:B.y-30,txt:'Oof!',life:.7,col:'#ff5fa2'});
-      if(B.hp<=0){finishBattle(false);return}
-    }
-  }
-  B.foes=B.foes.filter(f=>f.hp>0);
-  for(let i=B.seeds.length-1;i>=0;i--){
-    const s=B.seeds[i],dx=B.x-s.x,dy=B.y-s.y,d=Math.hypot(dx,dy)||1;
-    if(d<B.magnet){s.x+=dx/d*220*dt;s.y+=dy/d*220*dt}
-    if(d<26){B.seeds.splice(i,1);B.xp++;sfx('seed');if(B.xp>=B.need)levelUp()}
-  }
-  if(B.t<=0)finishBattle(true);
-  updateBattleHud();
-}
-function spawnFoe(){
-  const t=B.len-B.t, pool=['fox'];
-  if(t>6)pool.push('raccoon');
-  if(t>12)pool.push('weasel');
-  if(G.l>=1&&t>8)pool.push('coyote');
-  if(t>16)pool.push('hawk');
-  const kind=pick(pool), spec=PRED[kind], edge=R(0,3);
-  let x=edge===0?-20:edge===1?W+20:Math.random()*W, y=edge===2?-20:edge===3?H+20:Math.random()*H;
-  if(Math.hypot(x-B.x,y-B.y)<140){x=B.x>W/2?20:W-20}
-  const spd=spec.speed*(G.l===0?.62:G.l===1?.82:1);
-  B.foes.push({kind,x,y,hp:spec.hp,speed:spd,r:spec.r,col:spec.col,tell:kind==='hawk'?.6:0,slow:0,p:Math.random()*6});
-}
-function nearestFoe(){let best=null,bd=1e9;B.foes.forEach(f=>{if(f.tell>0)return;const d=Math.hypot(f.x-B.x,f.y-B.y);if(d<bd){bd=d;best=f}});return best}
-function autoAttack(){
-  const a=ANIMALS[B.animal], f=nearestFoe();
-  if(!f)return;
-  const reach=a.range*B.reach;
-  if(Math.hypot(f.x-B.x,f.y-B.y)>reach)return;
-  B.cd=a.cd*B.rate; sfx('peck');
-  if(a.kind==='peck'){hurtFoe(f,a.dmg);puff(f.x,f.y,'#fff6d8')}
-  else if(a.kind==='splash'){B.foes.forEach(o=>{if(Math.hypot(o.x-f.x,o.y-f.y)<70*B.reach){hurtFoe(o,1);o.slow=1.2;o.speed=Math.max(30,o.speed*.7)}});puff(f.x,f.y,'#7fd7ff')}
-  else if(a.kind==='mud'){B.shots.push({x:B.x,y:B.y,vx:(f.x-B.x)*1.6,vy:(f.y-B.y)*1.6,r:10,dmg:a.dmg,life:.7,pierce:true,col:'#8d5a32'})}
-  else {B.foes.forEach(o=>{const dx=o.x-B.x,dy=o.y-B.y,d=Math.hypot(dx,dy);if(d<reach){hurtFoe(o,1);o.x+=dx/(d||1)*28;o.y+=dy/(d||1)*28}});puff(B.x+B.face*30,B.y,'#fff')}
-}
-function buddyPeck(dt){
-  B.buddyCd=(B.buddyCd||0)-dt;
-  if(B.buddyCd>0)return;
-  const f=nearestFoe(); if(!f)return;
-  B.buddyCd=.8; hurtFoe(f,1); puff(f.x,f.y,'#ffe066');
-}
-function hurtFoe(f,dmg){
-  if(f.hp<=0)return;
-  f.hp-=dmg; puff(f.x,f.y,f.col);
-  if(f.hp<=0){B.kills++;B.seeds.push({x:f.x,y:f.y});bpops.push({x:f.x,y:f.y-16,txt:'Bop!',life:.6,col:'#ffe066'})}
-}
-function puff(x,y,col){for(let i=0;i<8;i++){const a=Math.random()*7,s=40+Math.random()*90;bparts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.25,c:col})}}
-function levelUp(){
-  B.xp-=B.need; B.lv++; B.need+=3; sfx('level');
-  if(B.lv>4)return;
-  state='battlePick';
-  const opts=shuffle(UPGRADES).slice(0,3);
-  modal(`<div class="kick">Level ${B.lv}</div><h2>Pick a barn boost</h2><div class="upgrades">${opts.map((u,i)=>`<button data-i="${i}">${u.name}<span>${u.tip}</span></button>`).join('')}</div>`,m=>{
-    m.querySelectorAll('button').forEach(b=>b.onclick=()=>{opts[+b.dataset.i].apply(B);hideModal();state='battle';updateBattleHud()});
-  });
-}
-function finishBattle(won){
-  if(!B||B.over)return;
-  B.over=true; B.won=won;
-  barnBonus=won?(G.l===0?150:G.l===1?180:220)+B.lv*10:50;
-  if(won)S.farmStars=(S.farmStars||0)+1;
-  state='battleOutro'; $('#bhud').hidden=true;
-  const qn=Math.min(N, mathSnap&&mathSnap.G? (mathSnap.G.res.length+(mathSnap.state==='explain'||mathSnap.G.resolved?0:1)) : 5);
-  const after=()=>modal(`<h2>Switching back to math mode</h2><p>${won?'The farm is safe.':'You kept the predators busy.'} Question ${qn} of ${N} is still waiting.</p><p>Barn bonus +${barnBonus} XP waits for the end of the run.</p><div class="btns"><button id="bback">Keep flying</button></div>`,m=>m.querySelector('#bback').onclick=()=>{hideModal();restoreMath()});
-  if(won){sfx('barn');after()}
-  else modal(`<h2>Tuckered out!</h2><p>The ${ANIMALS[B.animal].name.toLowerCase()} needs a sit-down. Your math progress is safe.</p><div class="btns"><button id="bok">OK</button></div>`,m=>m.querySelector('#bok').onclick=after);
-}
+// from the results card, after the run is scored
+function endBattle(after){hideModal();const [t,g]=spendBank();state='battle';$('#hud').hidden=true;
+  const back=()=>{endBattleView();state='end';$('#hud').hidden=false;after()};
+  runBattle({seconds:t,gold:g,save:Nt.save,quitLabel:'Stop battling',text:{done:'Your weapons and levels are safe for next time.',ko:'Your flock is having a nap. More fractions will wake them up!',wait:'Do another run to earn the next battle.',btn:'Back to fractions'},onEnd:back,onQuit:back})}
+function testDrive(){if(!battleReady()){modal('<h2>No 3D here</h2><p>This device can’t show the battle. The fractions still work as usual.</p><div class="btns"><button id="ok">OK</button></div>',m=>m.querySelector('#ok').onclick=hideModal);return}
+  hideModal();state='battle';const back=()=>{endBattleView();showMap()};runBattle({sandbox:true,save:null,stars:72,quitLabel:'Stop the test drive',text:{ko:'That was a test drive, so nothing is saved.',btn:'Back to the map'},onEnd:back,onQuit:back})}
 function restoreMath(){
   const snap=mathSnap; if(!snap)return;
   state=snap.state;
@@ -965,54 +763,19 @@ function restoreMath(){
   ship.x=snap.shipX;
   replaceArr(bullets,snap.bullets); replaceArr(parts,snap.parts); replaceArr(pops,snap.pops); replaceArr(stars,snap.stars);
   now=snap.now;
-  $('#hud').hidden=snap.hudHidden; $('#bhud').hidden=true;
+  $('#hud').hidden=snap.hudHidden;
   $('#ptext').innerHTML=snap.ptext; $('#hint').innerHTML=snap.hintHTML; $('#hint').hidden=snap.hintHidden;
   $('#dots').innerHTML=snap.dots; $('#score').textContent=snap.score; $('#combo').textContent=snap.combo;
   $('#combo').hidden=snap.comboHidden; $('#combo').classList.toggle('hot',snap.comboHot); $('#lvlTag').textContent=snap.lvlTag;
-  A.bpm=snap.bpm; A.step=snap.step; A.battle=false; A.bstep=0;
+  A.bpm=snap.bpm; A.step=snap.step;
   if(A.ctx)A.nt=A.ctx.currentTime+.06;
   if(snap.state==='explain'){
     modal(snap.modalHTML,m=>{const b=m.querySelector('#gotit');if(b)b.onclick=()=>{hideModal();state='play';if(G)G.nextAt=now+.25}});
   }else hideModal();
-  mathFrozen=false; mathSnap=snap; B=null;
-  if(snap.W!==W||snap.H!==H){if(G)G.top=$('#hud').getBoundingClientRect().bottom}
+  mathFrozen=false;mathSnap=null;
+  if(snap.W!==W||snap.H!==H){ship.x=snap.shipX*W/snap.W;bullets.forEach(b=>{b.x*=W/snap.W;b.y*=H/snap.H})}
+  if(G)G.top=$('#hud').getBoundingClientRect().bottom;
   last=performance.now();
-  mathSnap=null;
-}
-function drawAnimal(x,y,face,kind){
-  cx.save();cx.translate(x,y);cx.scale(face,1);
-  const bob=Math.sin(battleNow*10)*2;
-  cx.scale(1.25,1.25);cx.translate(0,bob);
-  if(kind==='chicken'){cx.fillStyle='#fff6d8';cx.beginPath();cx.ellipse(0,4,18,14,0,0,7);cx.fill();cx.fillStyle='#ffcf33';cx.beginPath();cx.moveTo(16,0);cx.lineTo(28,4);cx.lineTo(16,8);cx.fill();cx.fillStyle='#ff5fa2';cx.beginPath();cx.arc(-2,-10,6,0,7);cx.fill()}
-  else if(kind==='duck'){cx.fillStyle='#ffe066';cx.beginPath();cx.ellipse(0,6,20,13,0,0,7);cx.fill();cx.fillStyle='#ff8a3d';cx.fillRect(14,2,12,5)}
-  else if(kind==='pig'){cx.fillStyle='#f4a6c1';cx.beginPath();cx.ellipse(0,4,22,15,0,0,7);cx.fill();cx.fillStyle='#e889ab';cx.beginPath();cx.ellipse(16,6,7,5,0,0,7);cx.fill()}
-  else {cx.fillStyle='#f7f4ef';cx.beginPath();cx.ellipse(0,4,22,16,0,0,7);cx.fill();cx.fillStyle='#d9d3c7';cx.beginPath();cx.arc(-8,-6,8,0,7);cx.arc(6,-8,9,0,7);cx.fill()}
-  cx.fillStyle='#1a1240';cx.beginPath();cx.arc(8,-2,2.2,0,7);cx.fill();
-  cx.restore();
-}
-function drawFoe(f){
-  cx.save();cx.translate(f.x,f.y);
-  if(f.tell>0){cx.strokeStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(0,18,16,6,0,0,7);cx.stroke();cx.restore();return}
-  cx.fillStyle=f.col;cx.beginPath();cx.ellipse(0,0,f.r,f.r*(f.kind==='weasel'?.55:.78),0,0,7);cx.fill();
-  if(f.kind==='fox'||f.kind==='coyote'){cx.beginPath();cx.moveTo(-8,-8);cx.lineTo(-14,-20);cx.lineTo(-2,-10);cx.moveTo(6,-8);cx.lineTo(12,-20);cx.lineTo(2,-10);cx.fill()}
-  if(f.kind==='raccoon'){cx.fillStyle='#2b2b2b';cx.fillRect(-10,-6,20,7)}
-  cx.fillStyle='#fff';cx.beginPath();cx.arc(6,-3,3.2,0,7);cx.fill();cx.fillStyle='#1a1240';cx.beginPath();cx.arc(7,-3,1.6,0,7);cx.fill();
-  if(f.kind==='hawk'){cx.strokeStyle=f.col;cx.lineWidth=3;cx.beginPath();cx.moveTo(-18,-2);cx.quadraticCurveTo(0,-18,18,-2);cx.stroke()}
-  cx.fillStyle='#3a2a12';cx.font='800 12px Nunito,system-ui';cx.textAlign='center';cx.fillText(PRED[f.kind].name,0,f.r+14);
-  cx.restore();
-}
-function drawBattle(){
-  cx.drawImage(farmBg||bg,0,0,W,H);
-  if(!B){return}
-  B.seeds.forEach(s=>{cx.fillStyle='#ffe066';cx.beginPath();cx.ellipse(s.x,s.y,5,7,.4,0,7);cx.fill()});
-  B.shots.forEach(s=>{cx.fillStyle=s.col||'#8d5a32';cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()});
-  B.foes.forEach(drawFoe);
-  if(B.buddy){drawAnimal(B.x-26,B.y+16,B.face,'chicken')}
-  if(B.inv<=0||Math.floor(battleNow*12)%2===0)drawAnimal(B.x,B.y,B.face,B.animal);
-  if(B.touch){cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=3;cx.beginPath();cx.arc(B.touch.x,B.touch.y,22,0,7);cx.stroke()}
-  bparts.forEach(p=>{cx.globalAlpha=Math.min(1,p.life*3);cx.fillStyle=p.c;cx.fillRect(p.x-3,p.y-3,6,6)});cx.globalAlpha=1;
-  bpops.forEach(p=>{cx.globalAlpha=Math.min(1,p.life*2);cx.font='800 22px "Baloo 2",system-ui';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#3a2a12';cx.strokeText(p.txt,p.x,p.y);cx.fillStyle=p.col;cx.fillText(p.txt,p.x,p.y)});cx.globalAlpha=1;
-  if(state==='battle'&&B.t>B.len-4){cx.fillStyle='rgba(58,42,18,.78)';const msg=W<520?'Drag to move. It attacks by itself!':'Drag or use WASD. Your animal attacks by itself!';cx.font='800 '+(W<520?16:22)+'px "Baloo 2",system-ui';cx.textAlign='center';const tw=Math.min(W-24,cx.measureText(msg).width+28);cx.fillRect(W/2-tw/2,H-52,tw,32);cx.fillStyle='#fff6d8';cx.fillText(msg,W/2,H-30)}
 }
 function deepEq(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function snapDiff(a,b,path){
@@ -1024,49 +787,51 @@ function snapDiff(a,b,path){
   return path+' mismatch';
 }
 function runResumeHarness(){
-  const out=[];
+  const out=[],keepNight=JSON.stringify(Nt);
   const ok=(name,cond,detail)=>{out.push({name,ok:!!cond,detail:detail||''})};
+  const advance=(n,right)=>{while(G.qi<n){G.res.push(right!==false);G.qi++;if(G.qi<n)nextQuestion()}};
   try{
-    startLevel(0,0);
-    while(G.qi<4){G.res.push(true);G.qi++;nextQuestion()}
+    // frozen in the middle of a question, with a shot in the air
+    startLevel(0,0);battleUsed=true;advance(4);nextQuestion();
     G.t=3.25; G.lane=1; ship.x=W/2; shoot();
-    const before=snapshotMath();
-    beginBattleSwitch(true);
+    const before=snapshotMath();freezeMath();
     ok('frozen mid question', mathFrozen&&G.qi===4&&Math.abs(G.t-3.25)<1e-9);
     const frozenT=G.t, frozenNow=now, frozenScore=G.score;
-    battleUpdate(.05); battleUpdate(.05);
+    for(let i=0;i<30;i++){frame(performance.now()+i*16)}
     ok('math clock frozen during battle', G.t===frozenT&&now===frozenNow&&G.score===frozenScore);
-    B.t=0; finishBattle(true);
-    restoreMath();
-    const after=snapshotMath();
-    ok('deep-equal mid question', deepEq(mathView(before),mathView(after)), snapDiff(before,after));
-    ok('remaining ms unchanged', before.remainingMs===after.remainingMs, before.remainingMs+' vs '+after.remainingMs);
+    restoreMath();const after=snapshotMath();
+    ok('deep-equal mid question', deepEq(before,after), snapDiff(before,after));
+    ok('remaining ms unchanged', before.remainingMs===after.remainingMs);
     ok('bullet preserved', after.bullets.length===before.bullets.length&&after.bullets.length>0);
     ok('score and streak preserved', after.G.score===before.G.score&&after.G.streak===before.G.streak);
     // explain card path
-    startLevel(0,0);
-    while(G.qi<4){G.res.push(true);G.qi++;nextQuestion()}
+    startLevel(0,0);battleUsed=true;advance(4);nextQuestion();
     G.resolved=true; G.why='wrong'; record(false); showExplain();
-    const b2=snapshotMath();
-    beginBattleSwitch(true); restoreMath();
-    const a2=snapshotMath();
+    const b2=snapshotMath();freezeMath();hideModal();restoreMath();const a2=snapshotMath();
     ok('explain card restored', a2.state==='explain'&&!$('#modal').hidden&&a2.G.qi===5);
-    ok('explain remaining unchanged', b2.remainingMs===a2.remainingMs&&b2.G.t===a2.G.t);
-    ok('explain snapshot stable', a2.modalHTML===b2.modalHTML&&a2.G.score===b2.G.score);
-    // localStorage untouched by freeze/restore
-    const saved=localStorage.getItem(KEY);
-    beginBattleSwitch(true); restoreMath();
-    ok('localStorage unchanged', localStorage.getItem(KEY)===saved);
+    ok('explain snapshot stable', deepEq(b2,a2), snapDiff(b2,a2));
+    // the real trigger: question 6 loads, the battle card opens, and question 6 comes back untouched
+    startLevel(0,0);const real=battleOK;battleOK=true;Nt.bank=0;advance(5);nextQuestion();battleOK=real;
+    ok('battle opens at question 6', mathFrozen&&G.qi===5&&!$('#modal').hidden);
+    ok('five right answers earn '+(BASE+5*PER)+' seconds and a golden egg', Nt.bank===BASE+5*PER&&Nt.gold);
+    const q=JSON.stringify(mathSnap.G.q),t=mathSnap.remainingMs;restoreMath();
+    ok('question 6 unchanged with full time', JSON.stringify(G.q)===q&&Math.round((G.dur-G.t)*1000)===t&&G.t===0&&state==='play');
+    ok('only one battle in the middle of a run', battleUsed);
   }catch(e){ok('harness threw',false,String(e&&e.stack||e))}
+  Nt=JSON.parse(keepNight);saveNight();
   const pass=out.every(x=>x.ok);
   const el=$('#testOut'); el.hidden=false; el.textContent=(pass?'RESUME PASS ':'RESUME FAIL ')+out.filter(x=>x.ok).length+'/'+out.length+' '+JSON.stringify(out.filter(x=>!x.ok));
   window.__RESUME_RESULTS={pass,out};
 }
-window.__OLLIE={snapshotMath,beginBattleSwitch,restoreMath,runResumeHarness,get frozen(){return mathFrozen},get G(){return G},get state(){return state}};
+window.__OLLIE={snapshotMath,freezeMath,restoreMath,runResumeHarness,testDrive,startLevel,get night(){return Nt},get battle(){return battle},get frozen(){return mathFrozen},get G(){return G},get state(){return state}};
 
-resize();setMute(S.muted);showMap();requestAnimationFrame(frame);
+// grown-ups can hold the test button to jump straight into a battle
+{const b=$('#testBtn');let t0=0,iv=0;const stop=()=>{clearInterval(iv);t0=0;b.style.setProperty('--h','0%')},go=e=>{if(e.type==='keydown'&&(e.repeat||(e.key!=='Enter'&&e.key!==' ')))return;e.preventDefault();clearInterval(iv);t0=performance.now();iv=setInterval(()=>{const p=(performance.now()-t0)/1200;b.style.setProperty('--h',Math.min(100,p*100)+'%');if(p>=1){stop();testDrive()}},30)};
+ b.addEventListener('pointerdown',go);b.addEventListener('keydown',go);for(const n of ['pointerup','pointerleave','pointercancel','keyup','blur'])b.addEventListener(n,stop);b.addEventListener('contextmenu',e=>e.preventDefault())}
+
+resize();setMute(S.muted);showMap();requestAnimationFrame(loop);
 if(/[?&]resumeTest=1/.test(location.search))runResumeHarness();
-if(/[?&]battle=1/.test(location.search)){startLevel(0,0);while(G.qi<4){G.res.push(true);G.qi++;nextQuestion()}G.t=1.2;beginBattleSwitch(false)}
+if(/[?&]battle=1/.test(location.search)||location.hash=='#battle')testDrive();
 }
 </script>
 </body>
