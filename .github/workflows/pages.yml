@@ -30,7 +30,7 @@ jobs:
       - name: Collect the site
         run: |
           mkdir -p _site
-          cp index.html lesson-plan.md _site/
+          cp -r index.html lesson-plan.md battle _site/
           touch _site/.nojekyll
 
       - name: Upload the site
