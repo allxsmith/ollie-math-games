@@ -277,6 +277,8 @@ class Renderer{
     const L={sun:[-.45,.72,.53],sunCol:[1.0,.92,.76],sky:[.42,.45,.6],gnd:[.24,.18,.2],lamp:[0,0,0,1],fog:[0,0,0],fogR:[900,999]};
     const one=new Float32Array([0,0,0,yaw,1,o.phase||0,0,0,0,o.attack||0,0,0]);gl.bindBuffer(gl.ARRAY_BUFFER,this.ib);gl.bufferData(gl.ARRAY_BUFFER,one,gl.DYNAMIC_DRAW);
     gl.viewport(0,0,S,S);gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);this.attribs(7,[0,0,0,0,1,1,1]);
+    // the picture must not still be plugged in as the shadow map while it is drawn, or browsers refuse the draw
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.shTex);
     let P=this.P.solid;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uVP,false,vp);this.light(P,L);this.fogU(P,L);this.bindMesh(m,0);gl.uniform4fv(P.u.uLimb,m.limb);gl.cullFace(gl.BACK);this.ia.drawElementsInstancedANGLE(gl.TRIANGLES,m.count,gl.UNSIGNED_SHORT,0,1);
     P=this.P.out;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uVP,false,vp);gl.uniform1f(P.u.uTime,this.time);gl.uniform2f(P.u.uPx,S/2,S/2*3.2);this.fogU(P,L);gl.uniform4fv(P.u.uLimb,m.limb);gl.cullFace(gl.FRONT);this.ia.drawElementsInstancedANGLE(gl.TRIANGLES,m.count,gl.UNSIGNED_SHORT,0,1);gl.cullFace(gl.BACK);
     const px=new Uint8Array(S*S*4);gl.readPixels(0,0,S,S,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fb);gl.deleteRenderbuffer(rb);gl.deleteTexture(t);this.shadows=keep;

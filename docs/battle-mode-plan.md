@@ -86,7 +86,7 @@ The battle is saved in the browser under `slice-squadron-night-v1`, apart from t
 
 ## Smoothness
 
-The battle watches its own frame time and steps down when a device can't keep up: there are four levels, and each one down draws fewer pixels and fewer baddies (260, 210, 160, then 110 at most). The lower levels also drop the crowd's outlines, and the lowest drops shadows.
+The battle watches its own frame time and steps down when a device can't keep up: there are four levels, and each one down draws fewer pixels and fewer baddies (260, 210, 160, then 110 at most). The lower levels also drop the crowd's outlines, and only a device under 25 frames a second loses the shadows. One hiccup changes nothing, and the picture climbs back up when frames stay quick. The bars and buttons are a separate layer that is drawn less often and less sharply during play, with outlined words drawn once and stamped.
 
 ## What was tested, and what wasn't
 
@@ -99,7 +99,7 @@ Tested by a script that plays the real page with simulated input and a software 
 - Just battle: start, save, leave, come back, knockout, play again, and the fractions night left alone. A clumsy player mostly lasted 2 to 5 minutes, and the best run lasted 14.
 - Tablet, phone upright and phone sideways layouts, by screenshot.
 
-Not tested: a real tablet, phone or browser, real frame rates, and how the sound actually sounds.
+Also opened in Chrome on a Mac, where the battle runs on a real graphics chip. Not tested: a real tablet or phone, and how the sound actually sounds.
 
 ## Trying a battle quickly
 

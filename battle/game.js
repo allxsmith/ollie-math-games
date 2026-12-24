@@ -87,6 +87,8 @@ class Battle{
     add('pumpkinwitch2','pumpkinwitch2',{face:1,crowd:1},.62);add('chick','chick',{face:1},.75);add('buddy','raptor',{face:1},.62);
     for(const k of ['egg','goldegg','potato','puck','epuck','feather','rainbow','wormhead','wormseg','wormband','dinofoot','gem','gem2','gem3','pie','magnet','whistle','snowglobe','warnstar','webball'])add(k,k,{outline:!/^warn/.test(k),crowd:/^gem/.test(k),shadow:!/^gem/.test(k)},/^gem/.test(k)?.9:1);
     for(const k of ['tree','pine','snowpine','deadtree','pumpkin','jack','tomb','rock','hay','sunflower','flower','grass','grassd','grassp','grasso','mushroom','glowshroom','fence','ironfence','lamp','corn','scarecrow','goal','boards','snowman','cauldron','coop','hut','stump','web','lily','reeds','bones'])add('p_'+k,k,{outline:!/^grass|flower|lily|reeds/.test(k),shadow:!/^grass|flower|lily/.test(k),crowd:/fence|corn|web/.test(k)},.9);
+    // draw the card pictures now, behind the loading bar, so none of them stalls a battle
+    const pic=(n,s)=>J.push(()=>this.icon(n,s));for(const k in HEROES)pic('h_'+k,160);for(const T of [WEPS,PERKS])for(const k in T){pic(T[k].icon,96);pic(T[k].icon,innerHeight>innerWidth?160:256)}pic('witch',96);
     this.njobs=J.length;R.onrestore=()=>{R.detail=R.tex(BT.detailTexture(),true);R.atlas=R.tex(BT.atlas());this.world.restore()};
     this.ui=new BT.UI(this);return true;
   }
@@ -125,14 +127,18 @@ class Battle{
   resize(){
     if(!this.glc)return;const w=this.W=innerWidth,h=this.H=innerHeight,q=this.quality,dp=window.devicePixelRatio||1;
     let s=Math.min(dp,[.8,1.1,1.5,2][q]);s=Math.min(s,Math.sqrt(3.2e6/(w*h)));this.scale=s;this.glc.width=Math.round(w*s);this.glc.height=Math.round(h*s);
-    const u=this.ud=Math.min(2,dp);this.hudc.width=Math.round(w*u);this.hudc.height=Math.round(h*u);
+    this.hudRes(true);
     const p=h>w;this.fov=.52;const d=p?25.5:27,vh=2*Math.tan(this.fov/2)*d;let dist=d;if(!p&&w/h>1.9)dist=25;this.dist=dist;this.tilt=.82;
     const hh=Math.tan(this.fov/2)*dist,asp=w/h;this.hw=hh*asp*1.28+1;this.hu=hh/Math.sin(this.tilt)*1.62+1;this.hd=hh/Math.sin(this.tilt)*.92+1.6;const nd=5.9/(Math.tan(this.fov/2)*asp);if(nd>dist){this.dist=Math.min(38,nd);const k=this.dist/dist;this.hw*=k;this.hu*=k;this.hd*=k}
     if(this.ui)this.ui.layout();
   }
-  tune(ms){ // step the picture quality down on slow devices, and back up only when there is lots of room
-    if(this.mode!=='play'||this.noTune)return;this.ft+=(Math.min(90,ms)-this.ft)*.04;this.tc=(this.tc||0)+1;if(this.tc<90)return;
-    if(this.ft>23&&this.quality>0){this.quality--;this.tc=0;this.ft=16;this.capped=1;this.applyQ()}else if(this.ft<11&&this.quality<3&&!this.capped&&this.tc>600){this.quality++;this.tc=0;this.applyQ()}
+  // the bars don't need full sharpness while everything is moving, and a smaller layer is much cheaper on tablets
+  hudRes(force){const u=Math.min(window.devicePixelRatio||1,this.ui&&this.ui.view||!this.g?2:[1,1.25,1.5,1.5][this.quality]);if(!force&&u===this.ud)return;this.ud=u;this.hudc.width=Math.round(this.W*u);this.hudc.height=Math.round(this.H*u);if(this.ui)this.ui.dirty=1}
+  // step the picture quality down when frames stay slow, and back up when they stay quick. One hiccup changes nothing,
+  // each trip back down makes the next climb wait longer, and shadows and outlines only go when it is really struggling
+  tune(ms){
+    if(this.mode!=='play'||this.noTune)return;this.ft+=(Math.min(60,ms)-this.ft)*.025;this.tc=(this.tc||0)+1;if(this.tc<150)return;
+    if(this.ft>(this.quality>1?24:40)&&this.quality>0){this.quality--;this.tc=0;this.ft=18;this.falls=(this.falls||0)+1;this.applyQ()}else if(this.ft<18.5&&this.quality<3&&this.tc>500*Math.pow(2,Math.min(4,this.falls||0))){this.quality++;this.tc=0;this.applyQ()}
   }
   applyQ(){const R=this.R,q=this.quality;R.crowdOutline=q>=2;R.shadows=q>=1;R.outline=q>=1;this.resize()}
   frame(dt,ms){
