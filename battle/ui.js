@@ -6,12 +6,19 @@ const FONT='"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif',INK='#2a1838
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 class UI{
   constructor(b){this.b=b;this.cv=b.hudc;this.x=this.cv.getContext('2d');this.view=null;this.btn=[];this.f=-1;this.t=0;this.hp=1;this.xp=0;this.touch=matchMediaSafe('(pointer:coarse)');this.bind();this.layout()}
-  layout(){const w=this.b.W,h=this.b.H;this.W=w;this.H=h;this.p=h>w;this.k=this.p?clamp(w/500,.72,1.15):clamp(h/760,.66,1.15);this.dirty=1}
+  layout(){this.stk=null;const w=this.b.W,h=this.b.H;this.W=w;this.H=h;this.p=h>w;this.k=this.p?clamp(w/500,.72,1.15):clamp(h/760,.66,1.15);this.dirty=1}
   // ---------- drawing helpers ----------
   rr(x,y,w,h,r){const c=this.x;r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
   box(x,y,w,h,r,fill,edge,drop){const c=this.x;if(drop){this.rr(x,y+drop,w,h,r);c.fillStyle=edge||INK;c.fill()}this.rr(x,y,w,h,r);c.fillStyle=fill;c.fill()}
   font(s,w){this.x.font=(w||800)+' '+Math.round(s)+'px '+FONT}
-  text(t,x,y,s,col,o){o=o||{};const c=this.x;this.font(s,o.w);c.textAlign=o.al||'center';c.textBaseline='middle';if(o.max){let q=s;while(c.measureText(t).width>o.max&&q>11){q-=1;this.font(q,o.w)}}if(o.line!==0&&o.line!=null){c.lineJoin='round';c.lineWidth=o.line;c.strokeStyle=o.lc||INK;c.strokeText(t,x,y)}c.fillStyle=col;c.fillText(t,x,y);return c.measureText(t).width}
+  text(t,x,y,s,col,o){o=o||{};if(o.line)return this.sticker(String(t),x,y,s,col,o);const c=this.x;this.font(s,o.w);c.textAlign=o.al||'center';c.textBaseline='middle';if(o.max){let q=s;while(c.measureText(t).width>o.max&&q>11){q-=1;this.font(q,o.w)}}if(o.line!==0&&o.line!=null){c.lineJoin='round';c.lineWidth=o.line;c.strokeStyle=o.lc||INK;c.strokeText(t,x,y)}c.fillStyle=col;c.fillText(t,x,y);return c.measureText(t).width}
+  // outlined words are the slowest thing to draw, so each one is drawn once and then stamped
+  sticker(t,x,y,s,col,o){
+    const c=this.x,u=this.b.ud||1,S=this.stk||(this.stk=new Map()),key=[t,Math.round(s),col,Math.round(o.line*2),o.lc,o.w,o.max&&Math.round(o.max),u].join('|');let p=S.get(key);
+    if(!p){this.font(s,o.w);let q=Math.round(s),w=c.measureText(t).width;while(o.max&&w>o.max&&q>11){q--;this.font(q,o.w);w=c.measureText(t).width}
+      const m=o.line/2+3,cv=document.createElement('canvas');cv.width=Math.max(1,Math.ceil((w+m*2)*u));cv.height=Math.ceil((q*1.5+m*2)*u);const d=cv.getContext('2d');d.scale(u,u);d.font=c.font;d.textAlign='left';d.textBaseline='middle';d.lineJoin='round';d.lineWidth=o.line;d.strokeStyle=o.lc||INK;const h=q*.75+m;d.strokeText(t,m,h);d.fillStyle=col;d.fillText(t,m,h);
+      p={cv,w,m,h};if(S.size>150)S.delete(S.keys().next().value)}else S.delete(key);
+    S.set(key,p);const l=x-(o.al==='left'?0:o.al==='right'?p.w:p.w/2)-p.m;c.drawImage(p.cv,Math.round(l*u)/u,Math.round((y-p.h)*u)/u,p.cv.width/u,p.cv.height/u);return p.w}
   wrap(t,x,y,s,col,max,o){o=o||{};const c=this.x;this.font(s,o.w||700);const ws=String(t).split(' '),L=[];let l='';for(const w of ws){const n=l?l+' '+w:w;if(c.measureText(n).width>max&&l){L.push(l);l=w}else l=n}L.push(l);const lh=s*1.18;L.forEach((q,i)=>this.text(q,x,y+i*lh,s,col,Object.assign({w:700},o)));return L.length*lh}
   icon(n,x,y,s){const i=this.b.icon(n,s>150?256:s>60?160:96);this.x.drawImage(i,x-s/2,y-s/2,s,s)}
   star(x,y,r,col,rot){const c=this.x;c.beginPath();for(let i=0;i<10;i++){const a=(rot||0)-Math.PI/2+i*Math.PI/5,q=i%2?r*.5:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fillStyle=col;c.fill()}
@@ -19,12 +26,12 @@ class UI{
   button(id,x,y,w,h,label,fn,o){o=o||{};const i=this.btn.length,f=this.f===i&&!this.touch,dn=this.down===id,c=this.x,k=this.k;const col=o.col||'#ffcf33',ed=o.edge||'#c98a10',d=Math.max(4,6*k);this.box(x,y+(dn?d*.6:0),w,h,o.r||h*.36,col,ed,dn?d*.4:d);if(f){this.rr(x-4,y-4,w+8,h+d+8,(o.r||h*.36)+4);c.lineWidth=4;c.strokeStyle='#ffffff';c.stroke()}if(label)this.text(label,x+w/2,y+h/2+1+(dn?d*.6:0),o.s||h*.46,o.ink||INK,{max:w-16});this.btn.push({id,x,y,w,h:h+d,fn});return i}
   dim(a){const c=this.x;c.fillStyle='rgba(24,12,48,'+a+')';c.fillRect(0,0,this.W,this.H)}
   // ---------- views ----------
-  show(v,d){this.view=v;this.d=d||{};this.vt=0;this.f=0;this.down=null;this.armed=false;if(v==='heroes'){const s=this.b.o.lastHero;this.sel=s&&BT.HEROES[s]&&this.open(s)?s:'rooster'}if(v==='resume')this.sel=this.b.o.save.hero}
-  hide(){this.view=null;this.btn=[];this.f=-1}
+  show(v,d){this.view=v;this.d=d||{};this.vt=0;this.f=0;this.down=null;this.armed=false;if(v==='heroes'){const s=this.b.o.lastHero;this.sel=s&&BT.HEROES[s]&&this.open(s)?s:'rooster'}if(v==='resume')this.sel=this.b.o.save.hero;this.b.hudRes()}
+  hide(){this.view=null;this.btn=[];this.f=-1;this.b.hudRes()}
   open(h){return this.b.sandbox||(this.b.o.stars||0)>=BT.HEROES[h].stars}
   loading(p){const c=this.x,u=this.b.ud;c.setTransform(u,0,0,u,0,0);const g=c.createLinearGradient(0,0,0,this.H);g.addColorStop(0,'#5b3fa8');g.addColorStop(1,'#2a1a5e');c.fillStyle=g;c.fillRect(0,0,this.W,this.H);const w=Math.min(420,this.W*.7),y=this.H*.55,k=this.k;this.t+=.016;this.text('Chickens vs Witches',this.W/2,y-80*k,Math.min(64*k,this.W*.105),'#ffe14a',{line:10});this.text('Waking up the flock…',this.W/2,y-22*k,24*k,'#ffffff');this.box(this.W/2-w/2,y+12,w,24,12,'rgba(0,0,0,.35)');this.box(this.W/2-w/2+4,y+16,Math.max(16,(w-8)*p),16,8,'#8dff6a')}
   draw(dt){
-    this.t+=dt;this.vt=(this.vt||0)+dt;const play=!this.view;if(play){this.hs=(this.hs||0)+dt;if(this.hs<.03&&!this.dirty)return;dt=this.hs;this.hs=0;this.dirty=0}
+    this.t+=dt;this.vt=(this.vt||0)+dt;const play=!this.view;if(play){this.hs=(this.hs||0)+dt;if(this.hs<(this.b.ptr?.03:.045)&&!this.dirty)return;dt=this.hs;this.hs=0;this.dirty=0}
     const c=this.x,u=this.b.ud;c.setTransform(u,0,0,u,0,0);c.clearRect(0,0,this.W,this.H);c.lineJoin='round';this.btn=[];
     if(this.b.g)this.hud(dt);if(this.view)this['v_'+this.view]();
   }
