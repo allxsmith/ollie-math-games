@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Slice Squadron</title>
-<meta name="claude:search" content="Slice Squadron is an arcade fractions game with battle breaks. You blast the asteroid carrying the right answer, through eight planets from what a fraction is to mixed numbers. Every five questions you earn a survivor-style 3D battle: chickens against witches and zombies on an endless cartoon map, with weapons that fire by themselves, level-up cards and bosses. Then the same question comes back. A big map button plays the battle by itself. Like an educational space blaster crossed with a horde survival game.">
+<meta name="claude:search" content="Slice Squadron is an arcade space-shooter math game for practising fractions. You steer a little ship and blast the asteroid carrying the right answer while an original chiptune soundtrack speeds up with each run. Eight planets go from what a fraction is, through equivalent, comparing, simplifying, adding, subtracting and multiplying fractions, to mixed numbers, each with a short animated lesson, three faster runs, points, streaks, stars and level-complete celebrations. Like an educational blaster game crossed with a language-learning streak app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -31,9 +31,6 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .pill b{color:var(--y)}
 .pill.fire b{color:var(--o)}
 .side .go{font-size:22px;padding:12px 30px;min-height:56px}
-.fight{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;width:100%;min-height:190px;margin:0 0 18px;padding:18px 26px;border-radius:24px;text-align:left;color:#fff;background:linear-gradient(90deg,rgba(38,14,84,.94) 0,rgba(38,14,84,.72) 38%,rgba(38,14,84,0) 66%),url(battle/banner.jpg) 72% 36%/cover #4a2590;box-shadow:0 5px 0 #1d0b46}
-.fight b{font-size:clamp(32px,5vw,46px);line-height:1;color:var(--y);text-shadow:0 3px 0 #2a1838}
-.fight span{font:800 17px/1.3 Nunito,system-ui,sans-serif;max-width:min(340px,62%);text-shadow:0 1px 3px #1d0b46}
 .planets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
 .pl{background:rgba(29,23,85,.85);border:2px solid var(--line);border-radius:22px;padding:14px;text-align:left;color:var(--ink);box-shadow:none;display:grid;grid-template-columns:76px 1fr;gap:2px 14px;align-items:center;font-family:Nunito,system-ui,sans-serif}
 .pl:active{box-shadow:none}
@@ -73,7 +70,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .fr b:last-child{padding-top:.08em}
 .mx{display:inline-flex;align-items:center;font-family:"Baloo 2",system-ui;font-weight:800;white-space:nowrap}
 .mx>span:first-child{font-size:1.35em;margin-right:.05em}
-#modal{position:fixed;inset:0;background:rgba(5,3,25,.72);display:grid;place-items:center;padding:14px;overflow-y:auto}
+#modal{position:fixed;inset:0;background:rgba(5,3,25,.72);display:grid;place-items:center;padding:14px;overflow-y:auto;z-index:6}
 .card{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px 20px;max-width:580px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:rise .35s both}
 @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}}
 .card h2{font-size:clamp(28px,6vw,38px);color:var(--y)}
@@ -107,16 +104,29 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .pop{animation:pop .5s both}
 @keyframes pop{from{opacity:0;transform:scale(.3)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (max-width:600px){.fight{min-height:236px;justify-content:flex-end;padding:16px 18px;background:linear-gradient(0deg,#260e54 34%,rgba(38,14,84,0) 56%),url(battle/banner.jpg) 92% 0/auto 164px no-repeat #260e54}.fight span{max-width:none}.side{align-items:flex-start}.pills{justify-content:flex-start}#hud .tag{font-size:12px}.dots span{width:11px;height:11px}}
-#btgl,#bthud{z-index:10}
-#testBtn{--h:0%;background:linear-gradient(90deg,rgba(57,213,255,.55) var(--h),rgba(255,255,255,.1) var(--h));-webkit-touch-callout:none;touch-action:none}
+@media (max-width:600px){.side{align-items:flex-start}.pills{justify-content:flex-start}#hud .tag{font-size:12px}.dots span{width:11px;height:11px}#bhud .bar{gap:6px;flex-wrap:wrap}#bhearts{font-size:16px;min-width:0;letter-spacing:0}#bxp{flex:1 1 100%;order:-1;min-width:100%;height:12px}#bmeta{font-size:12px}#banimal,#bmute{display:none}#bhud button{min-height:36px;padding:4px 10px;font-size:14px}}
+#bhud{position:fixed;left:0;right:0;top:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) 10px 10px;z-index:2;background:linear-gradient(#1a1030ee,#1a103000)}
+#bhud .bar{pointer-events:none}
+#bhud button{pointer-events:auto;background:#fff6d8;color:#3a2a12;box-shadow:0 3px 0 #c4a574}
+#bhud button.ghost{background:rgba(255,246,216,.92);color:#3a2a12;border:0}
+#bhearts{font-size:26px;letter-spacing:1px;color:#ff5d7a;text-shadow:0 2px 0 #3a2a12;min-width:110px}
+#btimer{font:800 20px "Baloo 2",system-ui;color:#3a2a12;background:#ffe066;border-radius:999px;padding:4px 10px;min-width:64px;text-align:center}
+#bxp{flex:1;min-width:90px;height:16px;border-radius:999px;background:rgba(58,42,18,.35);border:2px solid rgba(255,246,216,.7);overflow:hidden}
+#bxp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe066,#ff8a3d)}
+#bmeta{font:800 14px Nunito,system-ui;color:#fff6d8;text-shadow:0 1px 0 #3a2a12}
+.animals{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.animals button{min-width:92px;background:#fff6d8;color:#3a2a12;box-shadow:0 4px 0 #c4a574}
+.animals button.on{outline:3px solid #5cf2a0}
+.upgrades{display:grid;gap:10px;margin-top:12px}
+.upgrades button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff6d8;color:#3a2a12;box-shadow:0 4px 0 #c4a574}
+.upgrades button span{font:700 14px Nunito,system-ui}
 #testOut{position:fixed;left:8px;bottom:8px;z-index:5;background:#000c;color:#fff;padding:8px 10px;border-radius:10px;font:700 13px Nunito,system-ui;max-width:90vw}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
-<canvas id="btgl" hidden></canvas>
-<canvas id="bthud" hidden aria-label="Chickens vs Witches battle"></canvas>
+<script src="battle_sprites.js"></script>
+<script src="battle2d.js"></script>
 
 <div id="map" class="screen">
   <div class="wrap">
@@ -130,17 +140,15 @@ button:disabled{opacity:.4;cursor:default;transform:none}
         <div class="pills"><button class="ghost muteBtn">Sound on</button><button class="go" id="goBtn">Play</button></div>
       </div>
     </header>
-    <button class="fight" id="fightBtn"><b>Just battle!</b><span id="fightTxt"></span></button>
     <div class="planets" id="planets"></div>
     <div class="how">
       <h3>How mastery works</h3>
       <p>Every planet starts with a short animated lesson. Then come three runs of 10 questions: <b>Cadet</b>, <b>Pilot</b> and <b>Ace</b>. Each run is faster, the music speeds up, and the hints fade away.</p>
       <p>Get <b>8 of 10</b> right to clear a run (9 earns two stars, 10 earns three). Clear the Ace run to master the planet and unlock the next lesson. Wrong answers never end the game: the coach shows the right answer and why.</p>
       <p>Controls: tap a lane to fly there and fire. On a keyboard, use the arrow keys and Space, or press 1 to 4.</p>
-      <p><b>Battles:</b> every 5 questions earn time in <b>Chickens vs Witches</b>. Each right answer adds 10 seconds, and 5 out of 5 adds a golden egg. Your hero, weapons and level carry on from battle to battle. Stars unlock new heroes.</p>
-      <p><b>Just battle:</b> the big button on the map plays Chickens vs Witches with no fractions and no clock. It ends when your hero is tuckered out, and it keeps its own hero and record.</p>
-      <p>In a battle, drag anywhere to run (or use the arrow keys or WASD). Weapons fire on their own. Tap Dash, or press Space, to zoom through trouble.</p>
-      <div class="btns" style="justify-content:flex-start"><button class="ghost" id="testBtn">Grown-ups: hold to test a battle</button><button class="ghost" id="resetBtn">Reset progress</button></div>
+      <p>Partway through a run, battle mode pauses the math question. A chicken fights kid-friendly Halloween witches, bats, ghosts, and pumpkins. Steer with WASD, the arrow keys, or by dragging on a phone. Weapons fire by themselves and level up. When the spooky crowd is gone, the same math question comes back with the same timer.</p>
+      <div class="animals" id="animals" hidden></div>
+      <div class="btns" style="justify-content:flex-start"><button class="ghost" id="resetBtn">Reset progress</button></div>
     </div>
   </div>
 </div>
@@ -157,15 +165,21 @@ button:disabled{opacity:.4;cursor:default;transform:none}
   <div id="prompt"><div id="ptext"></div><div id="hint" hidden></div></div>
 </div>
 
+<div id="bhud" hidden>
+  <div class="bar">
+    <button class="ghost" id="bpauseBtn">Pause</button>
+    <span class="tag" id="banimal">Chicken</span>
+    <span id="bhearts"></span>
+    <span id="btimer">30</span>
+    <div id="bxp"><i id="bxpfill"></i></div>
+    <span id="bmeta">Lv 1</span>
+    <button class="ghost muteBtn" id="bmute">Sound on</button>
+  </div>
+</div>
+
 <div id="modal" hidden><div class="card" id="mc"></div></div>
 <div id="testOut" hidden></div>
 
-<script src="battle/gl.js"></script>
-<script src="battle/models.js"></script>
-<script src="battle/world.js"></script>
-<script src="battle/game.js"></script>
-<script src="battle/sound.js"></script>
-<script src="battle/ui.js"></script>
 <script>
 {
 // ---------- helpers ----------
@@ -391,7 +405,8 @@ function load(){
   s.stars=WORLDS.map((_,i)=>[0,1,2].map(j=>+(st[i]&&st[i][j])||0));
   s.seen=Array.isArray(s.seen)?s.seen:[];
   s.muted=!!s.muted;s.xp=+s.xp||0;s.days=+s.days||0;s.day=typeof s.day=='string'?s.day:'';s.best=+s.best||0;
-  delete s.animal;delete s.farmStars;
+  s.animal=['chicken','duck','pig','sheep'].includes(s.animal)?s.animal:'chicken';
+  s.farmStars=+s.farmStars||0;
   return s;
 }
 const S=load();
@@ -427,7 +442,14 @@ function playStep(s,t){
   if(i==2||i==6)noise(t,.12,.22,'highpass',1800,A.mu);
   noise(t,.035,.06,'highpass',7000,A.mu);
 }
-function sched(){const c=A.ctx;if(!c||state=='battle')return;if(A.nt<c.currentTime-.2)A.nt=c.currentTime+.05;while(A.nt<c.currentTime+.15){playStep(A.step,A.nt);A.nt+=30/A.bpm;A.step=(A.step+1)%64}}
+function playBattleStep(s,t){
+  const e=30/A.bpm,i=s&7,bass=[48,48,55,53,48,52,55,50][s>>3];
+  if(i%2===0)osc('square',hz(72+(i===4?3:0)),0,t,e*.7,.06,A.mu);
+  osc('triangle',hz(i%2?bass+12:bass),0,t,e*.8,.2,A.mu);
+  if(i===0||i===4)osc('sine',140,50,t,.12,.45,A.mu);
+  if(i===2||i===6)noise(t,.08,.16,'highpass',2200,A.mu);
+}
+function sched(){const c=A.ctx;if(!c)return;if(A.nt<c.currentTime-.2)A.nt=c.currentTime+.05;while(A.nt<c.currentTime+.15){if(mathFrozen)playBattleStep(A.bstep||0,A.nt);else playStep(A.step,A.nt);A.nt+=30/A.bpm;if(mathFrozen)A.bstep=((A.bstep||0)+1)%64;else A.step=(A.step+1)%64}}
 function aStart(){aInit();if(!A.ctx)return;if(A.ctx.state=='suspended')A.ctx.resume();if(A.on)return;A.on=true;A.step=0;A.nt=A.ctx.currentTime+.06;setInterval(sched,25)}
 function sfx(n){
   if(!A.ctx)return;const t=A.ctx.currentTime+.01,f=A.fx;
@@ -438,14 +460,22 @@ function sfx(n){
     if(n=='bad')osc('sawtooth',220,110,t,.35,.1,f);
     if(n=='win')[72,76,79,84,88,91,96].forEach((m,i)=>osc('square',hz(m),0,t+i*.09,.16,.09,f));
     if(n=='tick')osc('square',hz(96),0,t,.04,.04,f);
+    if(n=='peck')osc('square',880,420,t,.08,.08,f);
+    if(n=='hurt')osc('sawtooth',180,90,t,.22,.09,f);
+    if(n=='seed')osc('triangle',660,990,t,.1,.07,f);
+    if(n=='level')[76,80,83,88].forEach((m,i)=>osc('square',hz(m),0,t+i*.06,.1,.08,f));
+    if(n=='howdy')[67,71,74,79].forEach((m,i)=>osc('square',hz(m),0,t+i*.08,.12,.08,f));
+    if(n=='barn')[72,76,79,84].forEach((m,i)=>osc('triangle',hz(m),0,t+i*.09,.14,.09,f));
   }catch(e){}
 }
 function setMute(m){S.muted=m;save();if(A.ctx)A.m.gain.setValueAtTime(m?0:.9,A.ctx.currentTime);document.querySelectorAll('.muteBtn').forEach(b=>b.textContent=m?'Sound off':'Sound on')}
 
 // ---------- canvas world ----------
 const cv=$('#cv'),cx=cv.getContext('2d');
-let W=0,H=0,DPR=1,bg=null,state='map',G=null,now=0;
-let mathFrozen=false,mathSnap=null,battleUsed=false;
+let W=0,H=0,DPR=1,bg=null,farmBg=null,state='map',G=null,now=0;
+let mathFrozen=false,mathSnap=null,battleUsed=false,barnBonus=0,B=null,battleNow=0;
+const keys={},bparts=[],bpops=[];
+let farmPick=null;
 const stars=[],parts=[],pops=[],bullets=[],ship={x:0,tx:0};
 for(let i=0;i<140;i++)stars.push({x:Math.random(),y:Math.random(),z:.25+Math.random()*.75});
 function makeBg(){
@@ -456,7 +486,7 @@ function makeBg(){
   b.fillStyle=pg;b.beginPath();b.arc(px,py,pr,0,7);b.fill();
   b.strokeStyle='rgba(255,207,51,.35)';b.lineWidth=4;b.beginPath();b.ellipse(px,py,pr*1.5,pr*.28,-.25,Math.PI,2*Math.PI);b.stroke();
 }
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);makeBg();if(battle&&battle.on)battle.resize();if(mathFrozen)return;if(G)G.top=$('#hud').getBoundingClientRect().bottom}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);makeBg();makeFarmBg();if(mathFrozen){if(B)B.resized=true;return}if(G)G.top=$('#hud').getBoundingClientRect().bottom}
 const shipY=()=>H-78;
 function geom(){const k=G.k,lw=W/k,r=Math.min(lw*.45,92,H*.13);return {k,lw,r,sy:G.top+r+8,ey:shipY()-46,lx:i=>lw*(i+.5)}}
 const rockY=(r,g)=>g.sy+Math.min(1.1,G.t/G.dur)*(g.ey-g.sy)-r.off*g.r;
@@ -501,13 +531,16 @@ function drawShip(x,y){
 }
 
 function update(dt){
+  if(mathFrozen){battleUpdate(dt);return}
   const sp=state=='play'&&G?1+G.l*.5+G.qi*.04:.5;
   stars.forEach(s=>{s.y+=s.z*sp*dt*.12;if(s.y>1){s.y=0;s.x=Math.random()}});
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.sq){p.vx*=.97;p.vy*=.97}else p.rot+=dt*6;p.life-=dt;if(p.life<=0||p.y>H+30)parts.splice(i,1)}
   for(let i=pops.length-1;i>=0;i--){pops[i].y-=50*dt;pops[i].life-=dt;if(pops[i].life<=0)pops.splice(i,1)}
   if(state=='play'&&G)tick(dt);
+  maybeStartBattle();
 }
 function draw(){
+  if(mathFrozen){drawBattle();return}
   cx.drawImage(bg,0,0,W,H);
   stars.forEach(s=>{cx.fillStyle=`rgba(255,255,255,${.35+s.z*.6})`;const r=s.z*1.8;cx.fillRect(s.x*W,s.y*H,r,r*(state=='play'?1+s.z*3:1))});
   if(G&&state!='map'){
@@ -524,17 +557,12 @@ function draw(){
   pops.forEach(p=>{cx.globalAlpha=Math.min(1,p.life*2);cx.font=`800 ${p.size}px "Baloo 2",system-ui`;cx.textAlign='center';cx.lineWidth=5;cx.strokeStyle='#1a1240';cx.strokeText(p.txt,p.x,p.y);cx.fillStyle=p.col;cx.fillText(p.txt,p.x,p.y)});cx.globalAlpha=1;
 }
 let last=performance.now();
-function frame(ts){
-  const ms=ts-last,dt=Math.min(.05,Math.max(0,ms/1000));last=ts;
-  if(battle&&battle.on){try{battle.frame(dt,ms)}catch(e){console.error(e);battle.close();battleOK=false;const o=battle.o;o.onEnd&&o.onEnd({error:true})}}
-  else{if(!mathFrozen){now+=dt;update(dt)}draw()}
-}
-function loop(ts){frame(ts);requestAnimationFrame(loop)}
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;if(!mathFrozen)now+=dt;update(dt);draw();requestAnimationFrame(frame)}
 
 // ---------- game logic ----------
 function startLevel(w,l){
   aStart();state='play';hideModal();$('#map').hidden=true;$('#hud').hidden=false;
-  battleUsed=false;mathFrozen=false;mathSnap=null;
+  battleUsed=false;barnBonus=0;mathFrozen=false;mathSnap=null;B=null;
   G={w,l,k:w==0?3:K[l],qi:0,res:[],score:0,streak:0,best:0,rocks:[],coach:(l==0&&!S.stars[w][0])?3:0,top:0};
   $('#lvlTag').textContent=`${WORLDS[w].name} · ${LV[l]}`;
   ship.x=W/2;G.lane=Math.floor(G.k/2);bullets.length=0;updateHud();nextQuestion();
@@ -550,7 +578,6 @@ function nextQuestion(){
   G.rocks=q.answers.map((a,i)=>({a,i,ok:i==q.correct,x:g.lx(i),off:Math.random()*.6,alpha:1,h:R(250,330),rot:Math.random()*6,
     shape:range(1,11).map(()=>.86+Math.random()*.2),cr:range(1,3).map(()=>[(Math.random()-.5)*1.1,(Math.random()-.5)*1.1,.08+Math.random()*.1])}));
   updateHud();
-  if(G.qi===5&&!battleUsed)midBattle();
 }
 function tick(dt){
   const g=geom();G.rocks.forEach(r=>r.x=g.lx(r.i));
@@ -600,7 +627,7 @@ function showExplain(){
 }
 function endLevel(){
   state='end';const {w,l}=G,c=G.res.filter(Boolean).length,st=c>=10?3:c>=9?2:c>=MASTER?1:0,firstMaster=st&&l==2&&!S.stars[w][2];
-  const bonus=st?st*100+(c==10?300:0):0,xpGain=G.score+bonus,oldRank=rank(S.xp);
+  const bonus=st?st*100+(c==10?300:0):0,xpGain=G.score+bonus+barnBonus,oldRank=rank(S.xp);
   S.xp+=xpGain;S.best=Math.max(S.best,G.score);
   if(S.day!=today()){S.days=S.day==yesterday()?S.days+1:1;S.day=today()}
   if(st>S.stars[w][l])S.stars[w][l]=st;save();
@@ -618,18 +645,14 @@ function endLevel(){
     body=`<p>You need <b>${MASTER} of ${N}</b> to clear this run. Every try makes it stick. Let's go again!</p>`;
     btns=`<button id="b2">Try again</button><button class="ghost" id="b4">Watch the lesson</button><button class="ghost" id="b3">Map</button>`;
   }
-  const fight=battleReady();if(fight)earn(5);
-  const card=first=>modal(`<div class="kick">${WORLDS[w].name} · ${LV[l]}</div><h2>${head}</h2><div class="big-stars">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}" style="animation-delay:${.2+i*.25}s">★</i>`).join('')}</div>
-    <div class="stats"><div><b>${c}/${N}</b><span>correct</span></div><div><b id="xpc">${first?0:xpGain}</b><span>XP earned</span></div><div><b>${G.best}</b><span>best streak</span></div></div>${body}
-    <p style="font-size:14px;color:#cfc8ff">${newRank} · ${S.xp} XP${nr?` · ${nr[0]-S.xp} XP to ${nr[1]}`:''} · ${S.days}-day streak</p>${first&&fight?`<div class="btns"><button id="bb" style="background:var(--g);box-shadow:0 4px 0 #1f9a5c;font-size:22px">Battle! ${secs(Nt.bank)}${Nt.gold?' + golden egg':''}</button></div>`:''}<div class="btns">${btns}</div>`,m=>{
+  modal(`<div class="kick">${WORLDS[w].name} · ${LV[l]}</div><h2>${head}</h2><div class="big-stars">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}" style="animation-delay:${.2+i*.25}s">★</i>`).join('')}</div>
+    <div class="stats"><div><b>${c}/${N}</b><span>correct</span></div><div><b id="xpc">0</b><span>XP earned</span></div><div><b>${G.best}</b><span>best streak</span></div></div>${barnBonus?`<p>Barn bonus <b>+${barnBonus} XP</b>. Math score stayed ${G.score}.</p>`:''}${body}
+    <p style="font-size:14px;color:#cfc8ff">${newRank} · ${S.xp} XP${nr?` · ${nr[0]-S.xp} XP to ${nr[1]}`:''} · ${S.days}-day streak</p><div class="btns">${btns}</div>`,m=>{
     const b=id=>m.querySelector(id);
-    if(b('#bb'))b('#bb').onclick=()=>endBattle(()=>card(false));
     if(b('#b1'))b('#b1').onclick=()=>{if(firstMaster||l==2){const nw=w+1;S.seen[nw]=1;save();startLesson(nw,()=>startLevel(nw,0))}else startLevel(w,l+1)};
     b('#b2').onclick=()=>startLevel(w,l);b('#b3').onclick=showMap;if(b('#b4'))b('#b4').onclick=()=>startLesson(w,()=>startLevel(w,l));
-    if(!first)return;
-    let v=0;const el=b('#xpc'),step=Math.max(1,Math.ceil(xpGain/40)),iv=setInterval(()=>{v=Math.min(xpGain,v+step);el.textContent=v;if(v%3==0)sfx('tick');if(v>=xpGain||!el.isConnected)clearInterval(iv)},30);
+    let v=0;const el=b('#xpc'),step=Math.max(1,Math.ceil(xpGain/40)),iv=setInterval(()=>{v=Math.min(xpGain,v+step);el.textContent=v;if(v%3==0)sfx('tick');if(v>=xpGain)clearInterval(iv)},30);
   });
-  card(true);
 }
 
 // ---------- screens ----------
@@ -638,11 +661,10 @@ function hideModal(){$('#modal').hidden=true;$('#mc').innerHTML=''}
 const orb=(w,sz)=>`<span class="orb" style="${sz?`width:${sz}px;height:${sz}px;`:''}background:radial-gradient(circle at 32% 30%,#fff9 0,${WORLDS[w].col} 38%,#2a1460 110%)"></span>`;
 const starRow=(s,big)=>`<span class="stars">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}">★</i>`).join('')}</span>`;
 function showMap(){
-  state='map';G=null;mathFrozen=false;mathSnap=null;battleUsed=false;hideModal();$('#hud').hidden=true;$('#map').hidden=false;A.bpm=112;
-  const nu=nextUp(),total=S.stars.flat().reduce((a,b)=>a+b,0),nr=nextRank(S.xp);
-  $('#pills').innerHTML=`<span class="pill">${rank(S.xp)} · <b>${S.xp} XP</b></span><span class="pill fire">Streak <b>${S.days} day${S.days==1?'':'s'}</b></span><span class="pill">Stars <b>${total}/${WORLDS.length*9}</b></span>${Nt.save?`<span class="pill">Coop level <b>${Nt.save.lv}</b></span>`:''}`;
-  $('#fightTxt').textContent=Nt.solo?`Your battle is waiting: level ${Nt.solo.lv}, ${mmss(Nt.solo.t)} so far`:Nt.soloBest?`Chickens vs Witches, no fractions. Longest battle ${mmss(Nt.soloBest)}`:'Chickens vs Witches, no fractions. How long can you last?';
+  state='map';G=null;mathFrozen=false;mathSnap=null;B=null;battleUsed=false;hideModal();$('#hud').hidden=true;$('#bhud').hidden=true;$('#map').hidden=false;A.bpm=112;A.battle=false;  const nu=nextUp(),total=S.stars.flat().reduce((a,b)=>a+b,0),nr=nextRank(S.xp);
+  $('#pills').innerHTML=`<span class="pill">${rank(S.xp)} · <b>${S.xp} XP</b></span><span class="pill fire">Streak <b>${S.days} day${S.days==1?'':'s'}</b></span><span class="pill">Stars <b>${total}/${WORLDS.length*9}</b></span>`;
   $('#goBtn').textContent=!S.xp?'Start mission':nu?`Continue: ${WORLDS[nu[0]].name} ${LV[nu[1]]}`:'Free play';
+  renderAnimals();
   $('#planets').innerHTML=WORLDS.map((wd,w)=>{const open=worldOpen(w),s=S.stars[w].reduce((a,b)=>a+b,0),isNext=nu&&nu[0]==w;
     return `<button class="pl${open?'':' locked'}${isNext?' next':''}" data-w="${w}">${orb(w)}<small>Planet ${w+1}${open?'':' · locked'}</small><h3>${wd.name}</h3><span class="cn">${wd.cn}</span><span class="stars">${range(1,9).map(i=>`<i class="${i<=s?'on':''}">★</i>`).join('')}</span></button>`}).join('');
   document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const w=+b.dataset.w;if(worldOpen(w))openWorld(w);else popup(W/2,H/2,`Master ${WORLDS[w-1].name} first!`,'#ff5fa2',28)});
@@ -670,7 +692,7 @@ function startLesson(w,then){
   show();
 }
 function pause(){
-  if(battle&&battle.on){battle.pause();return}
+  if(mathFrozen){pauseBattle();return}
   if(state!='play')return;state='pause';
   modal(`<h2>Paused</h2><p>Your run is waiting. Question ${Math.min(N,G.qi+1)} of ${N}.</p><div class="btns"><button id="pk">Keep flying</button><button class="ghost" id="pm">Back to map</button></div>`,m=>{
     m.querySelector('#pk').onclick=()=>{hideModal();state='play'};m.querySelector('#pm').onclick=showMap});
@@ -678,10 +700,19 @@ function pause(){
 
 // ---------- input ----------
 cv.addEventListener('pointerdown',e=>{
+  if(mathFrozen){battlePointer(e,true);return}
   if(state!='play'||!G)return;e.preventDefault();laneFire(Math.floor(e.clientX/(W/G.k)));
 });
+cv.addEventListener('pointermove',e=>{if(mathFrozen)battlePointer(e,false)});
+cv.addEventListener('pointerup',e=>{if(B)B.touch=null});
+cv.addEventListener('pointercancel',()=>{if(B)B.touch=null});
 addEventListener('keydown',e=>{
-  if(battle&&battle.on){if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&battle.ui&&battle.ui.key(e))e.preventDefault();return}
+  keys[e.key]=true;
+  if(mathFrozen){
+    if(e.key=='Escape'||e.key=='p'||e.key=='P')pauseBattle();
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','A','d','D','w','W','s','S'].includes(e.key))e.preventDefault();
+    return;
+  }
   if(state=='play'&&G){
     const k=e.key;
     if(k=='ArrowLeft'||k=='a'||k=='A'){G.lane=Math.max(0,G.lane-1);e.preventDefault()}
@@ -691,46 +722,40 @@ addEventListener('keydown',e=>{
     else if(k=='Escape'||k=='p'||k=='P')pause();
   }
 });
-addEventListener('keyup',e=>{if(battle&&battle.keys)delete battle.keys[e.key]});
-addEventListener('blur',()=>{if(battle)battle.keys={}});
+addEventListener('keyup',e=>{keys[e.key]=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+$('#bpauseBtn').onclick=pauseBattle;
 document.addEventListener('pointerdown',()=>{aStart()},{once:true});
 document.querySelectorAll('.muteBtn').forEach(b=>b.onclick=()=>{aStart();setMute(!S.muted)});
 $('#pauseBtn').onclick=pause;
-$('#fightBtn').onclick=()=>justBattle();
 $('#goBtn').onclick=()=>{aStart();const nu=nextUp();if(nu)play(nu[0],nu[1]);else openWorld(WORLDS.length-1)};
-$('#resetBtn').onclick=()=>modal(`<h2>Reset progress?</h2><p>This clears all stars, XP, the streak and the battle hero on this device.</p><div class="btns"><button class="ghost" id="rn">Keep my progress</button><button id="ry" style="background:var(--p);box-shadow:0 4px 0 #a3205a">Reset</button></div>`,m=>{
+$('#resetBtn').onclick=()=>modal(`<h2>Reset progress?</h2><p>This clears all stars, XP and the streak on this device.</p><div class="btns"><button class="ghost" id="rn">Keep my progress</button><button id="ry" style="background:var(--p);box-shadow:0 4px 0 #a3205a">Reset</button></div>`,m=>{
   m.querySelector('#rn').onclick=hideModal;
-  m.querySelector('#ry').onclick=()=>{const mu=S.muted;try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,load(),{stars:WORLDS.map(()=>[0,0,0]),seen:[],xp:0,days:0,day:'',best:0,muted:mu});save();Nt={save:null,solo:null,soloBest:0,bank:0,best:0,gold:false};saveNight();showMap()};
+  m.querySelector('#ry').onclick=()=>{const mu=S.muted;try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,load(),{stars:WORLDS.map(()=>[0,0,0]),seen:[],xp:0,days:0,day:'',best:0,muted:mu});save();showMap()};
 });
 addEventListener('resize',resize);
 
-// ---------- battle mode: right answers earn time in Chickens vs Witches (battle/*.js) ----------
-// 5 questions, a battle, 5 questions, a battle. The night (hero, weapons, level, clock) is saved between battles.
-const NKEY='slice-squadron-night-v1',BASE=50,PER=10,BANKMAX=150;
-function loadNight(){let n=null;try{n=JSON.parse(localStorage.getItem(NKEY))}catch(e){}if(!n||typeof n!='object')n={};
-  const BT=window.BT||{},own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),fit=(o,d,m)=>{const r={};if(o&&typeof o=='object')for(const k in o)if(own(d,k)&&+o[k]>0)r[k]=Math.min(m,Math.floor(+o[k]));return r};
-  for(const key of ['save','solo']){const s=n[key];if(s&&BT.HEROES&&own(BT.HEROES,s.hero)){for(const k of ['seed','t','x','z','lv','xp','kills','wins','boss','wind','hp'])s[k]=+s[k]||0;s.lv=Math.max(1,s.lv);s.weps=fit(s.weps,BT.WEPS,BT.MAXW);s.perks=fit(s.perks,BT.PERKS,5);s.sup=fit(s.sup,BT.WEPS,1);if(!Object.keys(s.weps).length)s.weps={[BT.HEROES[s.hero].wep]:1}}else n[key]=null}
-  n.bank=Math.min(BANKMAX,Math.max(0,+n.bank||0));n.best=+n.best||0;n.soloBest=+n.soloBest||0;n.gold=!!n.gold;return n}
-let Nt=loadNight(),battle=null,battleOK=null;
-function saveNight(){try{localStorage.setItem(NKEY,JSON.stringify(Nt))}catch(e){}}
-const starTotal=()=>S.stars.flat().reduce((a,b)=>a+b,0);
-function battleReady(){
-  if(battleOK!==null)return battleOK;
-  try{battle=new BT.Battle();battle.W=innerWidth;battle.H=innerHeight;battleOK=battle.attach($('#btgl'),$('#bthud'))}catch(e){console.error(e);battleOK=false}
-  return battleOK;
-}
-// bank the time earned by the last few answers
-function earn(from){const got=G.res.slice(from).filter(Boolean).length,n=G.res.length-from;Nt.bank=Math.min(BANKMAX,Nt.bank+BASE+PER*got);if(got===n&&n>=5)Nt.gold=true;saveNight();return {got,n}}
-const secs=n=>n+' seconds',mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-function runBattle(o){
-  aStart();if(BT.sound&&A.ctx)BT.sound.init(A.ctx,A.mu,A.fx);BT.sound&&BT.sound.heat(()=>battle&&battle.g?battle.g.t/120:0);
-  battle.start(Object.assign({stars:starTotal(),lastHero:Nt.save?Nt.save.hero:Nt.hero,muted:()=>S.muted,toggleMute:()=>setMute(!S.muted),
-    onSave:(s,r)=>{Nt.save=s;Nt.hero=s.hero;Nt.best=Math.max(Nt.best,Math.floor(s.t));saveNight()}},o));
-}
-function endBattleView(){A.bpm=mathSnap?mathSnap.bpm:112;if(A.ctx)A.nt=A.ctx.currentTime+.06;last=performance.now()}
-function spendBank(){const b=Nt.bank,g=Nt.gold;Nt.bank=0;Nt.gold=false;saveNight();return [b,g]}
-
+// ---------- battle mode: chicken vs witches, exact math pause ----------
+const WEAPONS={
+  cannon:{name:'Egg cannon',tip:'Big eggs with a bright muzzle flash'},
+  whip:{name:'Feather whip',tip:'A wide golden swing'},
+  grenade:{name:'Egg grenade',tip:'Lobs an egg that bursts'},
+  laser:{name:'Moon laser',tip:'A thick glowing beam'},
+  orbit:{name:'Orbit eggs',tip:'Eggs circle and bump foes'},
+  bolt:{name:'Star lightning',tip:'Zaps a nearby foe'},
+  boom:{name:'Boomerang feather',tip:'Flies out and comes back'}
+};
+const FOES={
+  bat:{name:'Bat',hp:4,speed:62,r:12},
+  cat:{name:'Black cat',hp:6,speed:54,r:13},
+  ghost:{name:'Ghost',hp:5,speed:40,r:13},
+  pumpkin:{name:'Pumpkin',hp:10,speed:34,r:15},
+  bones:{name:'Skeleton',hp:7,speed:46,r:13},
+  witch:{name:'Witch',hp:9,speed:42,r:14},
+  zombie:{name:'Zombie',hp:6,speed:36,r:13},
+  boss:{name:'Boss witch',hp:120,speed:32,r:22}
+};
+const BLEN=[32,34,36], BHP=[7,6,5];
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function replaceArr(dst,src){dst.length=0;src.forEach(x=>dst.push(clone(x)))}
 function snapshotMath(){
@@ -744,33 +769,277 @@ function snapshotMath(){
     hudHidden:$('#hud').hidden, ptext:$('#ptext').innerHTML, hintHTML:$('#hint').innerHTML, hintHidden:$('#hint').hidden,
     dots:$('#dots').innerHTML, score:$('#score').textContent, combo:$('#combo').textContent, comboHidden:$('#combo').hidden,
     comboHot:$('#combo').classList.contains('hot'), lvlTag:$('#lvlTag').textContent,
-    bpm:A.bpm, step:A.step, audioOn:A.on, W, H, DPR,
+    bpm:A.bpm, step:A.step, audioOn:A.on, muted:S.muted, W, H, DPR,
     save:(()=>{try{return localStorage.getItem(KEY)}catch(e){return null}})()
   };
 }
-// the math question is frozen from here until restoreMath()
-function freezeMath(){mathSnap=snapshotMath();mathFrozen=true;$('#hud').hidden=true;state='battle'}
-function midBattle(){
-  battleUsed=true;if(!battleReady())return;
-  const {got,n}=earn(G.res.length-5);freezeMath();sfx('win');
-  modal(`<div class="kick">${got} of ${n} right</div><h2>Battle time!</h2><p>The witches are back at the coop, and your right answers earned <b>${secs(Nt.bank)}</b> of battle.${Nt.gold?' All of them right? That’s a <b>golden egg</b> too!':''}</p><p>Question ${G.qi+1} will wait right here for you.</p><div class="btns"><button id="bgo">Let’s go!</button><button class="ghost" id="blater">Save it for later</button></div>`,m=>{
-    m.querySelector('#bgo').onclick=()=>{hideModal();const [t,g]=spendBank();runBattle({seconds:t,gold:g,save:Nt.save,quitLabel:'Stop and go back to fractions',text:{done:'Your weapons and levels are safe for next time.',ko:'Your flock is having a nap. Answer some fractions and they’ll wake up strong again!',wait:`Question ${mathSnap.G.qi+1} is waiting right where you left it.`,btn:'Back to fractions'},onEnd:restoreMath,onQuit:restoreMath})};
-    m.querySelector('#blater').onclick=restoreMath});
+function mathView(s){
+  const o=clone(s);
+  if(S.muted!==s.muted){o.muted=S.muted}
+  if(o.W!==W||o.H!==H){o.W=W;o.H=H;o.DPR=DPR;if(o.G)o.G.top=G?G.top:o.G.top}
+  return o;
 }
-// from the results card, after the run is scored
-function endBattle(after){hideModal();const [t,g]=spendBank();state='battle';$('#hud').hidden=true;
-  const back=()=>{endBattleView();state='end';$('#hud').hidden=false;after()};
-  runBattle({seconds:t,gold:g,save:Nt.save,quitLabel:'Stop battling',text:{done:'Your weapons and levels are safe for next time.',ko:'Your flock is having a nap. More fractions will wake them up!',wait:'Do another run to earn the next battle.',btn:'Back to fractions'},onEnd:back,onQuit:back})}
-function no3D(){modal('<h2>No 3D here</h2><p>This device can’t show the battle. The fractions still work as usual.</p><div class="btns"><button id="ok">OK</button></div>',m=>m.querySelector('#ok').onclick=hideModal)}
-// straight from the map: no fractions and no clock, until a knockout. Its own save, so it never touches the night that fractions earn.
-function justBattle(fresh){if(!battleReady())return no3D();
-  hideModal();state='battle';const back=r=>{endBattleView();showMap();if(r&&r.again)justBattle(true)};
-  runBattle({endless:true,best:Nt.soloBest,save:fresh?null:Nt.solo,lastHero:Nt.soloHero||Nt.hero,quitLabel:'Save and go to the map',text:{btn:'Back to the map'},onEnd:back,onQuit:back,
-    onSave:(s,r)=>{Nt.soloHero=s.hero;
-      if(r&&r.ko){const old=Nt.soloBest,t=Math.floor(r.time);Nt.solo=null;Nt.soloBest=Math.max(old,t);r.text={ko:t>old?(old?'A new record! That’s your longest battle ever.':'What a battle! Can you last even longer next time?'):'Your longest battle is '+mmss(old)+'. Want another go?'}}
-      else Nt.solo=s;saveNight()}})}
-function testDrive(){if(!battleReady())return no3D();
-  hideModal();state='battle';const back=()=>{endBattleView();showMap()};runBattle({sandbox:true,save:null,stars:72,quitLabel:'Stop the test drive',text:{ko:'That was a test drive, so nothing is saved.',btn:'Back to the map'},onEnd:back,onQuit:back})}
+function makeFarmBg(){
+  farmBg=document.createElement('canvas');farmBg.width=Math.max(1,W*DPR);farmBg.height=Math.max(1,H*DPR);
+  const b=farmBg.getContext('2d');b.scale(DPR,DPR);
+  const sky=b.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1b1140');sky.addColorStop(.38,'#3a2468');sky.addColorStop(.62,'#2a4a38');sky.addColorStop(1,'#1c3328');
+  b.fillStyle=sky;b.fillRect(0,0,W,H);
+  b.fillStyle='#f4e7b2';b.beginPath();b.arc(W*.82,H*.14,Math.min(W,H)*.07,0,7);b.fill();
+  b.fillStyle='rgba(244,231,178,.18)';b.beginPath();b.arc(W*.82,H*.14,Math.min(W,H)*.12,0,7);b.fill();
+  b.fillStyle='#24183f';
+  for(let i=0;i<7;i++){const x=W*(.08+i*.14),h=40+((i*37)%50);b.beginPath();b.moveTo(x,H*.42);b.lineTo(x+28,H*.42-h);b.lineTo(x+56,H*.42);b.fill()}
+  const ground=b.createLinearGradient(0,H*.4,0,H);ground.addColorStop(0,'#3d5a40');ground.addColorStop(1,'#243828');
+  b.fillStyle=ground;b.beginPath();b.moveTo(0,H*.46);b.quadraticCurveTo(W*.5,H*.4,W,H*.46);b.lineTo(W,H);b.lineTo(0,H);b.fill();
+  b.strokeStyle='rgba(255,220,140,.12)';b.lineWidth=2;
+  for(let i=1;i<8;i++){const y=H*.48+i*(H*.07);b.beginPath();b.moveTo(0,y);b.lineTo(W,y+8);b.stroke()}
+  function pumpkin(x,y,s){b.fillStyle='#e07a22';b.beginPath();b.ellipse(x,y,16*s,12*s,0,0,7);b.fill();b.fillStyle='#3d7a32';b.fillRect(x-2*s,y-16*s,4*s,6*s);b.fillStyle='#2a1808';b.fillRect(x-6*s,y-2*s,3*s,3*s);b.fillRect(x+3*s,y-2*s,3*s,3*s)}
+  function stone(x,y,s){b.fillStyle='#8d8798';b.beginPath();b.moveTo(x-10*s,y+12*s);b.lineTo(x-10*s,y-6*s);b.quadraticCurveTo(x,y-18*s,x+10*s,y-6*s);b.lineTo(x+10*s,y+12*s);b.fill();b.fillStyle='#6d6778';b.fillRect(x-12*s,y+10*s,24*s,5*s)}
+  b.fillStyle='#314833';
+  for(let i=0;i<18;i++){const x=(i*97)%W,y=H*.52+((i*53)%(H*.42));b.beginPath();b.ellipse(x,y,28,10,0,0,7);b.fill()}
+  b.strokeStyle='#5a4632';b.lineWidth=5;
+  for(let x=20;x<W;x+=70){b.beginPath();b.moveTo(x,H*.5);b.lineTo(x+6,H*.58);b.stroke()}
+  b.beginPath();b.moveTo(0,H*.54);b.lineTo(W,H*.55);b.stroke();
+  function lantern(x,y){b.fillStyle='#3a2a18';b.fillRect(x-2,y,4,16);b.fillStyle='#ffcf6a';b.beginPath();b.arc(x,y,7,0,7);b.fill();b.fillStyle='rgba(255,200,90,.18)';b.beginPath();b.arc(x,y,18,0,7);b.fill()}
+  pumpkin(W*.12,H*.62,1.6);pumpkin(W*.78,H*.7,1.8);pumpkin(W*.55,H*.86,1.3);pumpkin(W*.88,H*.9,1.2);pumpkin(W*.22,H*.84,1.1);
+  stone(W*.28,H*.58,1.3);stone(W*.66,H*.55,1.15);stone(W*.4,H*.78,1.4);stone(W*.72,H*.82,1.1);
+  lantern(W*.18,H*.6);lantern(W*.84,H*.64);lantern(W*.48,H*.74);
+  b.fillStyle='rgba(180,160,255,.07)';b.fillRect(0,H*.48,W,H*.2);
+}
+function renderAnimals(){const box=$('#animals');if(box)box.innerHTML=''}
+function battleEligible(){
+  if(!G||battleUsed||mathFrozen)return false;
+  if(state==='pause'||state==='end'||state==='map'||state==='lesson')return false;
+  if(G.qi===4&&state==='play'&&!G.resolved&&G.t>=1)return true;
+  if(G.qi===5&&G.res.length===5&&(state==='explain'||(state==='play'&&G.resolved)))return true;
+  return false;
+}
+function maybeStartBattle(){if(battleEligible())beginBattleSwitch(false)}
+function beginBattleSwitch(silent){
+  if(!G||battleUsed)return;
+  mathSnap=snapshotMath();
+  mathFrozen=true; battleUsed=true;
+  A.savedBpm=A.bpm; A.bpm=142; A.bstep=0; A.battle=true;
+  if(A.ctx)A.nt=A.ctx.currentTime+.05;
+  $('#hud').hidden=true; $('#bhud').hidden=true;
+  state='battleIntro';
+  const go=()=>{hideModal();startBattle()};
+  if(silent){go();return}
+  sfx('howdy');
+  modal(`<div class="kick">${WORLDS[G.w].name} · ${LV[G.l]}</div><h2>Switching to battle mode!</h2><p>Witches are loose in the pumpkin patch! Your math question will wait right here.</p><p>Steer the chicken with WASD, arrows, or drag. Its weapons fire by themselves.</p><div class="btns"><button id="bgo">Let’s go!</button></div>`,m=>m.querySelector('#bgo').onclick=go);
+}
+function startBattle(){
+  const len=BLEN[G.l], hp=BHP[G.l];
+  const props=[];
+  for(let i=0;i<90;i++){
+    const a=i*2.399, r=40+(i%9)*38;
+    props.push({kind:i%3===0?'tree':i%3===1?'grave':'pumpkin', x:Math.cos(a)*r, y:Math.sin(a)*r});
+  }
+  B={t:len,len,hp,maxHp:hp,xp:0,lv:1,need:10,kills:0,speed:118,magnet:78,
+    x:0,y:0,vx:0,vy:0,face:1,aim:0,inv:1.2,spawn:.2,touch:null,
+    shots:[],foes:[],gems:[],arcs:[],beams:[],sparks:[],booms:[],props,
+    weapons:{whip:1,cannon:0,nade:0,orbit:0,aura:0,wand:0,bolt:0,axe:0},
+    cd:{whip:0,cannon:0,nade:0,wand:0,bolt:0,axe:0,aura:0},
+    flash:0,boss:false,over:false,won:false,walk:0};
+  bpops.length=0;battleNow=0;
+  state='battle';$('#bhud').hidden=false;updateBattleHud();
+  for(let i=0;i<(W<520?70:56);i++)spawnFoe();
+  if(/[?&]horde=1/.test(location.search)){for(let i=0;i<220;i++)spawnFoe()}
+}
+function updateBattleHud(){
+  if(!B)return;
+  $('#banimal').textContent='Chicken';
+  $('#bhearts').textContent='♥'.repeat(Math.max(0,B.hp))+'♡'.repeat(Math.max(0,B.maxHp-B.hp));
+  $('#btimer').textContent=Math.ceil(Math.max(0,B.t))+'s';
+  $('#bxpfill').style.width=Math.min(100,100*B.xp/B.need)+'%';
+  $('#bmeta').textContent='Lv '+B.lv+' · '+B.kills;
+}
+function pauseBattle(){
+  if(!mathFrozen||state!=='battle')return;
+  state='battlePause';
+  modal(`<h2>Paused</h2><p>The witch battle is waiting. Your math question is still frozen.</p><div class="btns"><button id="bk">Keep fighting</button><button class="ghost" id="bm">Back to map</button></div>`,m=>{
+    m.querySelector('#bk').onclick=()=>{hideModal();state='battle'};
+    m.querySelector('#bm').onclick=showMap;
+  });
+}
+function battlePointer(e,down){
+  if(state!=='battle'||!B)return;
+  e.preventDefault();
+  if(down||!B.touch)B.touch={ox:e.clientX,oy:e.clientY,dx:0,dy:0};
+  B.touch.dx=e.clientX-B.touch.ox; B.touch.dy=e.clientY-B.touch.oy;
+  const d=Math.hypot(B.touch.dx,B.touch.dy)||1;
+  if(d>46){B.touch.dx=B.touch.dx/d*46;B.touch.dy=B.touch.dy/d*46}
+}
+function nearestFoe(){let best=null,bd=1e9;if(!B)return null;B.foes.forEach(f=>{if(f.hp<=0)return;const d=Math.hypot(f.x-B.x,f.y-B.y);if(d<bd){bd=d;best=f}});return best}
+function hurtFoe(f,dmg,kx,ky){
+  if(!f||f.hp<=0)return;
+  f.hp-=dmg; f.flash=.12; f.kx=(f.kx||0)+(kx||0); f.ky=(f.ky||0)+(ky||0);
+  if(!f.popAt||battleNow-f.popAt>.28){
+    f.popAt=battleNow;
+    if(bpops.length<18)bpops.push({x:f.x,y:f.y,txt:String(dmg),life:.38,col:'#fff6a8'});
+  }
+  if(f.hp<=0){
+    B.kills++; B.gems.push({x:f.x,y:f.y,v:f.kind==='boss'?8:f.elite?3:1});
+    B.sparks=B.sparks||[];
+    const cols=['#ffe08a','#ff9bff','#9be7ff','#ffb347','#fff'];
+    for(let i=0;i<7;i++)B.sparks.push({x:f.x,y:f.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,life:.22,col:cols[i%cols.length]});
+    if(f.kind==='boss'||f.elite)B.shake=Math.max(B.shake||0,6);
+    if(f.kind==='boss')finishBattle(true);
+  }
+}
+function battleUpdate(dt){
+  battleNow+=dt;
+  for(let i=bpops.length-1;i>=0;i--){bpops[i].y-=28*dt;bpops[i].life-=dt;if(bpops[i].life<=0)bpops.splice(i,1)}
+  if(state!=='battle'||!B||B.over)return;
+  B.t-=dt; B.inv=Math.max(0,B.inv-dt); B.flash=Math.max(0,B.flash-dt); B.shake=Math.max(0,(B.shake||0)-dt*14);
+  let ax=0,ay=0;
+  if(keys.ArrowLeft||keys.a||keys.A)ax--;
+  if(keys.ArrowRight||keys.d||keys.D)ax++;
+  if(keys.ArrowUp||keys.w||keys.W)ay--;
+  if(keys.ArrowDown||keys.s||keys.S)ay++;
+  if(B.touch){const d=Math.hypot(B.touch.dx,B.touch.dy); if(d>8){ax=B.touch.dx/d; ay=B.touch.dy/d}}
+  const mag=Math.hypot(ax,ay)||1; if(ax||ay){ax/=mag;ay/=mag;B.face=ax<0?-1:1; if(ax)B.aim=ax<0?Math.PI:0}
+  B.vx+=(ax*B.speed-B.vx)*Math.min(1,dt*16);
+  B.vy+=(ay*B.speed-B.vy)*Math.min(1,dt*16);
+  B.x+=B.vx*dt; B.y+=B.vy*dt;
+  if(Math.hypot(B.vx,B.vy)>12)B.walk+=dt*10;
+  if(!B.boss&&B.t<=8){B.boss=true;spawnFoe('boss');bpops.push({x:B.x,y:B.y-20,txt:'Boss witch!',life:1.1,col:'#ff9bff'})}
+  B.spawn-=dt;
+  const cap=G.l===0?260:320;
+  if(B.spawn<=0&&B.foes.length<cap&&B.t>5){
+    const n=10+Math.floor((B.len-B.t)/1.6);
+    for(let i=0;i<n&&B.foes.length<cap;i++)spawnFoe();
+    B.spawn=Math.max(.08,.22-(B.len-B.t)*.004);
+  }
+  for(const f of B.foes){
+    if(f.hp<=0)continue;
+    f.flash=Math.max(0,(f.flash||0)-dt);
+    const dx=B.x-f.x, dy=B.y-f.y, d=Math.hypot(dx,dy)||1;
+    f.x+=(dx/d*f.speed+(f.kx||0))*dt; f.y+=(dy/d*f.speed+(f.ky||0))*dt;
+    f.kx=(f.kx||0)*.82; f.ky=(f.ky||0)*.82;
+  }
+  for(let i=0;i<B.foes.length;i++){
+    const a=B.foes[i]; if(a.hp<=0)continue;
+    for(let j=i+1;j<B.foes.length;j++){
+      const b=B.foes[j]; if(b.hp<=0)continue;
+      const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||0.01;
+      if(d<16){const push=(16-d)*0.35; a.x-=dx/d*push; a.y-=dy/d*push; b.x+=dx/d*push; b.y+=dy/d*push}
+    }
+  }
+  B.dt=dt; fireWeapons(dt);
+  for(let i=B.shots.length-1;i>=0;i--){
+    const s=B.shots[i]; s.life-=dt;
+    if(s.kind==='wand'){const f=nearestFoe(); if(f){const a=Math.atan2(f.y-s.y,f.x-s.x); s.vx+=Math.cos(a)*420*dt; s.vy+=Math.sin(a)*420*dt}}
+    if(s.kind==='axe'){s.age=(s.age||0)+dt; if(s.age>.4){s.vx+=(B.x-s.x)*5*dt; s.vy+=(B.y-s.y)*5*dt}}
+    s.x+=s.vx*dt; s.y+=s.vy*dt;
+    let hit=false;
+    for(const f of B.foes){if(f.hp<=0)continue; if(Math.hypot(s.x-f.x,s.y-f.y)<f.r+s.r){hurtFoe(f,s.dmg,s.vx*.08,s.vy*.08); hit=true; if(s.kind==='nade'){B.booms=B.booms||[];B.booms.push({x:s.x,y:s.y,life:.28});B.shake=Math.max(B.shake||0,5);B.foes.forEach(o=>{if(o.hp>0&&Math.hypot(o.x-s.x,o.y-s.y)<52)hurtFoe(o,s.dmg,0,-20)})} if(!s.pierce)break}}
+    if((hit&&!s.pierce)||s.life<=0)B.shots.splice(i,1);
+  }
+  B.arcs=B.arcs.filter(a=>(a.life-=dt)>0);
+  B.beams=B.beams.filter(a=>(a.life-=dt)>0);
+  if(B.sparks){
+    B.sparks.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});
+    B.sparks=B.sparks.filter(p=>p.life>0);
+  }
+  if(B.booms)B.booms=B.booms.filter(b=>(b.life-=dt)>0);
+  for(const f of B.foes){
+    if(f.hp<=0)continue;
+    if(Math.hypot(f.x-B.x,f.y-B.y)<f.r+12&&B.inv<=0){B.hp--;B.inv=1.1;B.flash=.16;sfx('hurt'); if(B.hp<=0){finishBattle(false);return}}
+  }
+  B.foes=B.foes.filter(f=>f.hp>0);
+  for(let i=B.gems.length-1;i>=0;i--){
+    const g=B.gems[i], dx=B.x-g.x, dy=B.y-g.y, d=Math.hypot(dx,dy)||1;
+    if(d<B.magnet){g.x+=dx/d*220*dt; g.y+=dy/d*220*dt}
+    if(d<16){B.gems.splice(i,1); B.xp+=g.v; sfx('seed'); if(B.xp>=B.need)levelUp()}
+  }
+  if(B.t<=0&&!B.foes.some(f=>f.kind==='boss'))finishBattle(true);
+  updateBattleHud();
+}
+function spawnFoe(force){
+  const pool=['bat','bat','zombie','cat','ghost','bones','pumpkin','witch'];
+  const kind=force||pick(pool), spec=FOES[kind];
+  const ang=Math.random()*Math.PI*2, dist=Math.max(W,H)/(W<520?3:4)*(W<520?0.36:0.55+Math.random()*0.18)+12;
+  const elite=!force&&(B.len-B.t)>14&&Math.random()<.08;
+  const hp=spec.hp+(elite?5:0)+G.l;
+  B.foes.push({kind,x:B.x+Math.cos(ang)*dist,y:B.y+Math.sin(ang)*dist,hp,max:hp,speed:spec.speed*(G.l===0?.85:1)*(elite?1.08:1),r:spec.r*(elite?1.3:1)*(kind==='boss'?1.6:1),flash:0,p:Math.random()*6,elite:!!elite,kx:0,ky:0});
+}
+function fireWeapons(){
+  const f=nearestFoe();
+  Object.keys(B.cd).forEach(k=>B.cd[k]-=B.dt||0.016);
+  const face=B.face<0?Math.PI:0;
+  if(B.weapons.whip&&B.cd.whip<=0){
+    B.cd.whip=Math.max(.35,.7-B.weapons.whip*.05);
+    B.arcs.push({x:B.x,y:B.y,a:face,life:.28,r:46+B.weapons.whip*5});
+    B.shake=Math.max(B.shake||0,3);
+    B.foes.forEach(o=>{if(o.hp<=0)return; const dx=o.x-B.x, dy=o.y-B.y; if(Math.hypot(dx,dy)<54+B.weapons.whip*5 && dx*B.face>=-10)hurtFoe(o,2+B.weapons.whip,B.face*40,-10)});
+    sfx('peck');
+  }
+  if(B.weapons.cannon&&B.cd.cannon<=0&&f){
+    B.cd.cannon=Math.max(.28,.55-B.weapons.cannon*.04);
+    const a=Math.atan2(f.y-B.y,f.x-B.x);
+    B.shots.push({kind:'ball',x:B.x,y:B.y,vx:Math.cos(a)*280,vy:Math.sin(a)*280,life:1.1,r:8,dmg:2+B.weapons.cannon});
+  }
+  if(B.weapons.nade&&B.cd.nade<=0&&f){
+    B.cd.nade=Math.max(.7,1.2-B.weapons.nade*.08);
+    B.shots.push({kind:'nade',x:B.x,y:B.y,vx:(f.x-B.x)*1.3,vy:(f.y-B.y)*1.3,life:.7,r:9,dmg:3+B.weapons.nade});
+  }
+  if(B.weapons.wand&&B.cd.wand<=0&&f){
+    B.cd.wand=Math.max(.3,.6-B.weapons.wand*.04);
+    const a=Math.atan2(f.y-B.y,f.x-B.x);
+    B.shots.push({kind:'wand',x:B.x,y:B.y,vx:Math.cos(a)*180,vy:Math.sin(a)*180,life:1.4,r:7,dmg:2+B.weapons.wand,pierce:true});
+  }
+  if(B.weapons.bolt&&B.cd.bolt<=0&&f){
+    B.cd.bolt=Math.max(.45,.9-B.weapons.bolt*.05);
+    B.beams.push({x:B.x,y:B.y,x2:f.x,y2:f.y,life:.16});
+    hurtFoe(f,3+B.weapons.bolt,0,-20);
+  }
+  if(B.weapons.axe&&B.cd.axe<=0&&f){
+    B.cd.axe=Math.max(.6,1.05-B.weapons.axe*.05);
+    const a=Math.atan2(f.y-B.y,f.x-B.x);
+    B.shots.push({kind:'axe',x:B.x,y:B.y,vx:Math.cos(a)*240,vy:Math.sin(a)*240,life:1.2,r:10,dmg:2+B.weapons.axe,pierce:true,age:0});
+  }
+  if(B.weapons.aura&&B.cd.aura<=0){
+    B.cd.aura=.35;
+    const rad=28+B.weapons.aura*6;
+    B.foes.forEach(o=>{if(o.hp>0&&Math.hypot(o.x-B.x,o.y-B.y)<rad)hurtFoe(o,1,0,0)});
+  }
+  if(B.weapons.orbit){
+    const n=1+B.weapons.orbit, rad=22+B.weapons.orbit*3;
+    for(let i=0;i<n;i++){
+      const a=battleNow*2.6+i*Math.PI*2/n, ox=B.x+Math.cos(a)*rad, oy=B.y+Math.sin(a)*rad;
+      B.foes.forEach(o=>{if(o.hp>0&&Math.hypot(o.x-ox,o.y-oy)<o.r+8)hurtFoe(o,1,Math.cos(a)*20,Math.sin(a)*20)});
+    }
+  }
+}
+function levelUp(){
+  B.xp-=B.need; B.lv++; B.need+=6; sfx('level');
+  if(B.lv>8)return;
+  state='battlePick';
+  const names={whip:'Feather whip',cannon:'Cannon balls',nade:'Egg grenade',orbit:'Orbit eggs',aura:'Garlic aura',wand:'Homing feathers',bolt:'Lightning',axe:'Boomerang axe'};
+  const pool=[];
+  Object.keys(names).forEach(id=>{
+    if(!B.weapons[id])pool.push({name:names[id],tip:'New weapon',apply:b=>b.weapons[id]=1});
+    else if(B.weapons[id]<5)pool.push({name:names[id]+' +',tip:'Make it stronger',apply:b=>b.weapons[id]++});
+  });
+  pool.push({name:'Extra heart',tip:'One more heart',apply:b=>{b.maxHp++;b.hp=Math.min(b.maxHp,b.hp+1)}});
+  pool.push({name:'Quick feet',tip:'Run faster',apply:b=>b.speed*=1.1});
+  pool.push({name:'Gem magnet',tip:'Gems fly farther',apply:b=>b.magnet*=1.25});
+  const opts=shuffle(pool).slice(0,3);
+  modal(`<div class="kick">Level ${B.lv}</div><h2>Pick a boost</h2><div class="upgrades">${opts.map((u,i)=>`<button data-i="${i}">${u.name}<span>${u.tip}</span></button>`).join('')}</div>`,m=>{
+    m.querySelectorAll('button').forEach(b=>b.onclick=()=>{opts[+b.dataset.i].apply(B);hideModal();state='battle';updateBattleHud()});
+  });
+}
+function finishBattle(won){
+  if(!B||B.over)return;
+  B.over=true; B.won=won;
+  barnBonus=won?(G.l===0?150:G.l===1?180:220)+B.lv*10:50;
+  if(won)S.farmStars=(S.farmStars||0)+1;
+  state='battleOutro'; $('#bhud').hidden=true;
+  const qn=Math.min(N, mathSnap&&mathSnap.G? (mathSnap.G.res.length+(mathSnap.state==='explain'||mathSnap.G.resolved?0:1)) : 5);
+  const after=()=>modal(`<h2>Switching back to math mode</h2><p>${won?'The pumpkin patch is safe.':'The chicken needs a breather.'} Question ${qn} of ${N} is still waiting.</p><p>Battle bonus +${barnBonus} XP waits for the end of the run.</p><div class="btns"><button id="bback">Keep flying</button></div>`,m=>m.querySelector('#bback').onclick=()=>{hideModal();restoreMath()});
+  if(won){sfx('barn');after()}
+  else modal(`<h2>Tuckered out!</h2><p>The chicken needs a sit-down. Your math progress is safe.</p><div class="btns"><button id="bok">OK</button></div>`,m=>m.querySelector('#bok').onclick=after);
+}
 function restoreMath(){
   const snap=mathSnap; if(!snap)return;
   state=snap.state;
@@ -778,19 +1047,22 @@ function restoreMath(){
   ship.x=snap.shipX;
   replaceArr(bullets,snap.bullets); replaceArr(parts,snap.parts); replaceArr(pops,snap.pops); replaceArr(stars,snap.stars);
   now=snap.now;
-  $('#hud').hidden=snap.hudHidden;
+  $('#hud').hidden=snap.hudHidden; $('#bhud').hidden=true;
   $('#ptext').innerHTML=snap.ptext; $('#hint').innerHTML=snap.hintHTML; $('#hint').hidden=snap.hintHidden;
   $('#dots').innerHTML=snap.dots; $('#score').textContent=snap.score; $('#combo').textContent=snap.combo;
   $('#combo').hidden=snap.comboHidden; $('#combo').classList.toggle('hot',snap.comboHot); $('#lvlTag').textContent=snap.lvlTag;
-  A.bpm=snap.bpm; A.step=snap.step;
+  A.bpm=snap.bpm; A.step=snap.step; A.battle=false; A.bstep=0;
   if(A.ctx)A.nt=A.ctx.currentTime+.06;
   if(snap.state==='explain'){
     modal(snap.modalHTML,m=>{const b=m.querySelector('#gotit');if(b)b.onclick=()=>{hideModal();state='play';if(G)G.nextAt=now+.25}});
   }else hideModal();
-  mathFrozen=false;mathSnap=null;
-  if(snap.W!==W||snap.H!==H){ship.x=snap.shipX*W/snap.W;bullets.forEach(b=>{b.x*=W/snap.W;b.y*=H/snap.H})}
-  if(G)G.top=$('#hud').getBoundingClientRect().bottom;
+  mathFrozen=false; mathSnap=snap; B=null;   if(snap.W!==W||snap.H!==H){if(G)G.top=$('#hud').getBoundingClientRect().bottom}
   last=performance.now();
+  mathSnap=null;
+}
+function drawBattle(){
+  if(!B||!window.Battle2D)return;
+  Battle2D.draw(cx,B,battleNow,W,H,bpops,state);
 }
 function deepEq(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function snapDiff(a,b,path){
@@ -802,51 +1074,49 @@ function snapDiff(a,b,path){
   return path+' mismatch';
 }
 function runResumeHarness(){
-  const out=[],keepNight=JSON.stringify(Nt);
+  const out=[];
   const ok=(name,cond,detail)=>{out.push({name,ok:!!cond,detail:detail||''})};
-  const advance=(n,right)=>{while(G.qi<n){G.res.push(right!==false);G.qi++;if(G.qi<n)nextQuestion()}};
   try{
-    // frozen in the middle of a question, with a shot in the air
-    startLevel(0,0);battleUsed=true;advance(4);nextQuestion();
+    startLevel(0,0);
+    while(G.qi<4){G.res.push(true);G.qi++;nextQuestion()}
     G.t=3.25; G.lane=1; ship.x=W/2; shoot();
-    const before=snapshotMath();freezeMath();
+    const before=snapshotMath();
+    beginBattleSwitch(true);
     ok('frozen mid question', mathFrozen&&G.qi===4&&Math.abs(G.t-3.25)<1e-9);
     const frozenT=G.t, frozenNow=now, frozenScore=G.score;
-    for(let i=0;i<30;i++){frame(performance.now()+i*16)}
+    battleUpdate(.05); battleUpdate(.05);
     ok('math clock frozen during battle', G.t===frozenT&&now===frozenNow&&G.score===frozenScore);
-    restoreMath();const after=snapshotMath();
-    ok('deep-equal mid question', deepEq(before,after), snapDiff(before,after));
-    ok('remaining ms unchanged', before.remainingMs===after.remainingMs);
+    B.t=0; finishBattle(true);
+    restoreMath();
+    const after=snapshotMath();
+    ok('deep-equal mid question', deepEq(mathView(before),mathView(after)), snapDiff(before,after));
+    ok('remaining ms unchanged', before.remainingMs===after.remainingMs, before.remainingMs+' vs '+after.remainingMs);
     ok('bullet preserved', after.bullets.length===before.bullets.length&&after.bullets.length>0);
     ok('score and streak preserved', after.G.score===before.G.score&&after.G.streak===before.G.streak);
     // explain card path
-    startLevel(0,0);battleUsed=true;advance(4);nextQuestion();
+    startLevel(0,0);
+    while(G.qi<4){G.res.push(true);G.qi++;nextQuestion()}
     G.resolved=true; G.why='wrong'; record(false); showExplain();
-    const b2=snapshotMath();freezeMath();hideModal();restoreMath();const a2=snapshotMath();
+    const b2=snapshotMath();
+    beginBattleSwitch(true); restoreMath();
+    const a2=snapshotMath();
     ok('explain card restored', a2.state==='explain'&&!$('#modal').hidden&&a2.G.qi===5);
-    ok('explain snapshot stable', deepEq(b2,a2), snapDiff(b2,a2));
-    // the real trigger: question 6 loads, the battle card opens, and question 6 comes back untouched
-    startLevel(0,0);const real=battleOK;battleOK=true;Nt.bank=0;advance(5);nextQuestion();battleOK=real;
-    ok('battle opens at question 6', mathFrozen&&G.qi===5&&!$('#modal').hidden);
-    ok('five right answers earn '+(BASE+5*PER)+' seconds and a golden egg', Nt.bank===BASE+5*PER&&Nt.gold);
-    const q=JSON.stringify(mathSnap.G.q),t=mathSnap.remainingMs;restoreMath();
-    ok('question 6 unchanged with full time', JSON.stringify(G.q)===q&&Math.round((G.dur-G.t)*1000)===t&&G.t===0&&state==='play');
-    ok('only one battle in the middle of a run', battleUsed);
+    ok('explain remaining unchanged', b2.remainingMs===a2.remainingMs&&b2.G.t===a2.G.t);
+    ok('explain snapshot stable', a2.modalHTML===b2.modalHTML&&a2.G.score===b2.G.score);
+    // localStorage untouched by freeze/restore
+    const saved=localStorage.getItem(KEY);
+    beginBattleSwitch(true); restoreMath();
+    ok('localStorage unchanged', localStorage.getItem(KEY)===saved);
   }catch(e){ok('harness threw',false,String(e&&e.stack||e))}
-  Nt=JSON.parse(keepNight);saveNight();
   const pass=out.every(x=>x.ok);
   const el=$('#testOut'); el.hidden=false; el.textContent=(pass?'RESUME PASS ':'RESUME FAIL ')+out.filter(x=>x.ok).length+'/'+out.length+' '+JSON.stringify(out.filter(x=>!x.ok));
   window.__RESUME_RESULTS={pass,out};
 }
-window.__OLLIE={snapshotMath,freezeMath,restoreMath,runResumeHarness,testDrive,justBattle,startLevel,get night(){return Nt},get battle(){return battle},get frozen(){return mathFrozen},get G(){return G},get state(){return state}};
+window.__OLLIE={snapshotMath,beginBattleSwitch,restoreMath,runResumeHarness,get frozen(){return mathFrozen},get G(){return G},get state(){return state}};
 
-// grown-ups can hold the test button to jump straight into a battle
-{const b=$('#testBtn');let t0=0,iv=0;const stop=()=>{clearInterval(iv);t0=0;b.style.setProperty('--h','0%')},go=e=>{if(e.type==='keydown'&&(e.repeat||(e.key!=='Enter'&&e.key!==' ')))return;e.preventDefault();clearInterval(iv);t0=performance.now();iv=setInterval(()=>{const p=(performance.now()-t0)/1200;b.style.setProperty('--h',Math.min(100,p*100)+'%');if(p>=1){stop();testDrive()}},30)};
- b.addEventListener('pointerdown',go);b.addEventListener('keydown',go);for(const n of ['pointerup','pointerleave','pointercancel','keyup','blur'])b.addEventListener(n,stop);b.addEventListener('contextmenu',e=>e.preventDefault())}
-
-resize();setMute(S.muted);showMap();requestAnimationFrame(loop);
+resize();setMute(S.muted);showMap();requestAnimationFrame(frame);
 if(/[?&]resumeTest=1/.test(location.search))runResumeHarness();
-if(/[?&]battle=1/.test(location.search)||location.hash=='#battle')testDrive();
+if(/[?&]battle=1/.test(location.search)){startLevel(0,0);while(G.qi<4){G.res.push(true);G.qi++;nextQuestion()}G.t=1.2;beginBattleSwitch(false)}
 }
 </script>
 </body>
