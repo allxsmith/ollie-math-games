@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Slice Squadron</title>
-<meta name="claude:search" content="Slice Squadron is an arcade fractions game with battle breaks. You blast the asteroid carrying the right answer, through eight planets from what a fraction is to mixed numbers. Every five questions you earn a survivor-style 3D battle: chickens against witches and zombies on an endless cartoon map, with weapons that fire by themselves, level-up cards and bosses. Then the same question comes back. Like an educational space blaster crossed with a horde survival game.">
+<meta name="claude:search" content="Slice Squadron is an arcade fractions game with battle breaks. You blast the asteroid carrying the right answer, through eight planets from what a fraction is to mixed numbers. Every five questions you earn a survivor-style 3D battle: chickens against witches and zombies on an endless cartoon map, with weapons that fire by themselves, level-up cards and bosses. Then the same question comes back. A big map button plays the battle by itself. Like an educational space blaster crossed with a horde survival game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -31,6 +31,9 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .pill b{color:var(--y)}
 .pill.fire b{color:var(--o)}
 .side .go{font-size:22px;padding:12px 30px;min-height:56px}
+.fight{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;width:100%;min-height:190px;margin:0 0 18px;padding:18px 26px;border-radius:24px;text-align:left;color:#fff;background:linear-gradient(90deg,rgba(38,14,84,.94) 0,rgba(38,14,84,.72) 38%,rgba(38,14,84,0) 66%),url(battle/banner.jpg) 72% 36%/cover #4a2590;box-shadow:0 5px 0 #1d0b46}
+.fight b{font-size:clamp(32px,5vw,46px);line-height:1;color:var(--y);text-shadow:0 3px 0 #2a1838}
+.fight span{font:800 17px/1.3 Nunito,system-ui,sans-serif;max-width:min(340px,62%);text-shadow:0 1px 3px #1d0b46}
 .planets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
 .pl{background:rgba(29,23,85,.85);border:2px solid var(--line);border-radius:22px;padding:14px;text-align:left;color:var(--ink);box-shadow:none;display:grid;grid-template-columns:76px 1fr;gap:2px 14px;align-items:center;font-family:Nunito,system-ui,sans-serif}
 .pl:active{box-shadow:none}
@@ -104,7 +107,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .pop{animation:pop .5s both}
 @keyframes pop{from{opacity:0;transform:scale(.3)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (max-width:600px){.side{align-items:flex-start}.pills{justify-content:flex-start}#hud .tag{font-size:12px}.dots span{width:11px;height:11px}}
+@media (max-width:600px){.fight{min-height:236px;justify-content:flex-end;padding:16px 18px;background:linear-gradient(0deg,#260e54 34%,rgba(38,14,84,0) 56%),url(battle/banner.jpg) 92% 0/auto 164px no-repeat #260e54}.fight span{max-width:none}.side{align-items:flex-start}.pills{justify-content:flex-start}#hud .tag{font-size:12px}.dots span{width:11px;height:11px}}
 #btgl,#bthud{z-index:10}
 #testBtn{--h:0%;background:linear-gradient(90deg,rgba(57,213,255,.55) var(--h),rgba(255,255,255,.1) var(--h));-webkit-touch-callout:none;touch-action:none}
 #testOut{position:fixed;left:8px;bottom:8px;z-index:5;background:#000c;color:#fff;padding:8px 10px;border-radius:10px;font:700 13px Nunito,system-ui;max-width:90vw}
@@ -127,6 +130,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
         <div class="pills"><button class="ghost muteBtn">Sound on</button><button class="go" id="goBtn">Play</button></div>
       </div>
     </header>
+    <button class="fight" id="fightBtn"><b>Just battle!</b><span id="fightTxt"></span></button>
     <div class="planets" id="planets"></div>
     <div class="how">
       <h3>How mastery works</h3>
@@ -134,6 +138,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
       <p>Get <b>8 of 10</b> right to clear a run (9 earns two stars, 10 earns three). Clear the Ace run to master the planet and unlock the next lesson. Wrong answers never end the game: the coach shows the right answer and why.</p>
       <p>Controls: tap a lane to fly there and fire. On a keyboard, use the arrow keys and Space, or press 1 to 4.</p>
       <p><b>Battles:</b> every 5 questions earn time in <b>Chickens vs Witches</b>. Each right answer adds 10 seconds, and 5 out of 5 adds a golden egg. Your hero, weapons and level carry on from battle to battle. Stars unlock new heroes.</p>
+      <p><b>Just battle:</b> the big button on the map plays Chickens vs Witches with no fractions and no clock. It ends when your hero is tuckered out, and it keeps its own hero and record.</p>
       <p>In a battle, drag anywhere to run (or use the arrow keys or WASD). Weapons fire on their own. Tap Dash, or press Space, to zoom through trouble.</p>
       <div class="btns" style="justify-content:flex-start"><button class="ghost" id="testBtn">Grown-ups: hold to test a battle</button><button class="ghost" id="resetBtn">Reset progress</button></div>
     </div>
@@ -636,6 +641,7 @@ function showMap(){
   state='map';G=null;mathFrozen=false;mathSnap=null;battleUsed=false;hideModal();$('#hud').hidden=true;$('#map').hidden=false;A.bpm=112;
   const nu=nextUp(),total=S.stars.flat().reduce((a,b)=>a+b,0),nr=nextRank(S.xp);
   $('#pills').innerHTML=`<span class="pill">${rank(S.xp)} · <b>${S.xp} XP</b></span><span class="pill fire">Streak <b>${S.days} day${S.days==1?'':'s'}</b></span><span class="pill">Stars <b>${total}/${WORLDS.length*9}</b></span>${Nt.save?`<span class="pill">Coop level <b>${Nt.save.lv}</b></span>`:''}`;
+  $('#fightTxt').textContent=Nt.solo?`Your battle is waiting: level ${Nt.solo.lv}, ${mmss(Nt.solo.t)} so far`:Nt.soloBest?`Chickens vs Witches, no fractions. Longest battle ${mmss(Nt.soloBest)}`:'Chickens vs Witches, no fractions. How long can you last?';
   $('#goBtn').textContent=!S.xp?'Start mission':nu?`Continue: ${WORLDS[nu[0]].name} ${LV[nu[1]]}`:'Free play';
   $('#planets').innerHTML=WORLDS.map((wd,w)=>{const open=worldOpen(w),s=S.stars[w].reduce((a,b)=>a+b,0),isNext=nu&&nu[0]==w;
     return `<button class="pl${open?'':' locked'}${isNext?' next':''}" data-w="${w}">${orb(w)}<small>Planet ${w+1}${open?'':' · locked'}</small><h3>${wd.name}</h3><span class="cn">${wd.cn}</span><span class="stars">${range(1,9).map(i=>`<i class="${i<=s?'on':''}">★</i>`).join('')}</span></button>`}).join('');
@@ -691,10 +697,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 document.addEventListener('pointerdown',()=>{aStart()},{once:true});
 document.querySelectorAll('.muteBtn').forEach(b=>b.onclick=()=>{aStart();setMute(!S.muted)});
 $('#pauseBtn').onclick=pause;
+$('#fightBtn').onclick=()=>justBattle();
 $('#goBtn').onclick=()=>{aStart();const nu=nextUp();if(nu)play(nu[0],nu[1]);else openWorld(WORLDS.length-1)};
 $('#resetBtn').onclick=()=>modal(`<h2>Reset progress?</h2><p>This clears all stars, XP, the streak and the battle hero on this device.</p><div class="btns"><button class="ghost" id="rn">Keep my progress</button><button id="ry" style="background:var(--p);box-shadow:0 4px 0 #a3205a">Reset</button></div>`,m=>{
   m.querySelector('#rn').onclick=hideModal;
-  m.querySelector('#ry').onclick=()=>{const mu=S.muted;try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,load(),{stars:WORLDS.map(()=>[0,0,0]),seen:[],xp:0,days:0,day:'',best:0,muted:mu});save();Nt={save:null,bank:0,best:0,gold:false};saveNight();showMap()};
+  m.querySelector('#ry').onclick=()=>{const mu=S.muted;try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,load(),{stars:WORLDS.map(()=>[0,0,0]),seen:[],xp:0,days:0,day:'',best:0,muted:mu});save();Nt={save:null,solo:null,soloBest:0,bank:0,best:0,gold:false};saveNight();showMap()};
 });
 addEventListener('resize',resize);
 
@@ -702,9 +709,9 @@ addEventListener('resize',resize);
 // 5 questions, a battle, 5 questions, a battle. The night (hero, weapons, level, clock) is saved between battles.
 const NKEY='slice-squadron-night-v1',BASE=50,PER=10,BANKMAX=150;
 function loadNight(){let n=null;try{n=JSON.parse(localStorage.getItem(NKEY))}catch(e){}if(!n||typeof n!='object')n={};
-  const s=n.save,BT=window.BT||{},own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),fit=(o,d,m)=>{const r={};if(o&&typeof o=='object')for(const k in o)if(own(d,k)&&+o[k]>0)r[k]=Math.min(m,Math.floor(+o[k]));return r};
-  if(s&&BT.HEROES&&own(BT.HEROES,s.hero)){for(const k of ['seed','t','x','z','lv','xp','kills','wins','boss'])s[k]=+s[k]||0;s.lv=Math.max(1,s.lv);s.weps=fit(s.weps,BT.WEPS,BT.MAXW);s.perks=fit(s.perks,BT.PERKS,5);s.sup=fit(s.sup,BT.WEPS,1);if(!Object.keys(s.weps).length)s.weps={[BT.HEROES[s.hero].wep]:1}}else n.save=null;
-  n.bank=Math.min(BANKMAX,Math.max(0,+n.bank||0));n.best=+n.best||0;n.gold=!!n.gold;return n}
+  const BT=window.BT||{},own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),fit=(o,d,m)=>{const r={};if(o&&typeof o=='object')for(const k in o)if(own(d,k)&&+o[k]>0)r[k]=Math.min(m,Math.floor(+o[k]));return r};
+  for(const key of ['save','solo']){const s=n[key];if(s&&BT.HEROES&&own(BT.HEROES,s.hero)){for(const k of ['seed','t','x','z','lv','xp','kills','wins','boss','wind','hp'])s[k]=+s[k]||0;s.lv=Math.max(1,s.lv);s.weps=fit(s.weps,BT.WEPS,BT.MAXW);s.perks=fit(s.perks,BT.PERKS,5);s.sup=fit(s.sup,BT.WEPS,1);if(!Object.keys(s.weps).length)s.weps={[BT.HEROES[s.hero].wep]:1}}else n[key]=null}
+  n.bank=Math.min(BANKMAX,Math.max(0,+n.bank||0));n.best=+n.best||0;n.soloBest=+n.soloBest||0;n.gold=!!n.gold;return n}
 let Nt=loadNight(),battle=null,battleOK=null;
 function saveNight(){try{localStorage.setItem(NKEY,JSON.stringify(Nt))}catch(e){}}
 const starTotal=()=>S.stars.flat().reduce((a,b)=>a+b,0);
@@ -715,7 +722,7 @@ function battleReady(){
 }
 // bank the time earned by the last few answers
 function earn(from){const got=G.res.slice(from).filter(Boolean).length,n=G.res.length-from;Nt.bank=Math.min(BANKMAX,Nt.bank+BASE+PER*got);if(got===n&&n>=5)Nt.gold=true;saveNight();return {got,n}}
-const secs=n=>n+' seconds';
+const secs=n=>n+' seconds',mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function runBattle(o){
   aStart();if(BT.sound&&A.ctx)BT.sound.init(A.ctx,A.mu,A.fx);BT.sound&&BT.sound.heat(()=>battle&&battle.g?battle.g.t/120:0);
   battle.start(Object.assign({stars:starTotal(),lastHero:Nt.save?Nt.save.hero:Nt.hero,muted:()=>S.muted,toggleMute:()=>setMute(!S.muted),
@@ -754,7 +761,15 @@ function midBattle(){
 function endBattle(after){hideModal();const [t,g]=spendBank();state='battle';$('#hud').hidden=true;
   const back=()=>{endBattleView();state='end';$('#hud').hidden=false;after()};
   runBattle({seconds:t,gold:g,save:Nt.save,quitLabel:'Stop battling',text:{done:'Your weapons and levels are safe for next time.',ko:'Your flock is having a nap. More fractions will wake them up!',wait:'Do another run to earn the next battle.',btn:'Back to fractions'},onEnd:back,onQuit:back})}
-function testDrive(){if(!battleReady()){modal('<h2>No 3D here</h2><p>This device can’t show the battle. The fractions still work as usual.</p><div class="btns"><button id="ok">OK</button></div>',m=>m.querySelector('#ok').onclick=hideModal);return}
+function no3D(){modal('<h2>No 3D here</h2><p>This device can’t show the battle. The fractions still work as usual.</p><div class="btns"><button id="ok">OK</button></div>',m=>m.querySelector('#ok').onclick=hideModal)}
+// straight from the map: no fractions and no clock, until a knockout. Its own save, so it never touches the night that fractions earn.
+function justBattle(fresh){if(!battleReady())return no3D();
+  hideModal();state='battle';const back=r=>{endBattleView();showMap();if(r&&r.again)justBattle(true)};
+  runBattle({endless:true,best:Nt.soloBest,save:fresh?null:Nt.solo,lastHero:Nt.soloHero||Nt.hero,quitLabel:'Save and go to the map',text:{btn:'Back to the map'},onEnd:back,onQuit:back,
+    onSave:(s,r)=>{Nt.soloHero=s.hero;
+      if(r&&r.ko){const old=Nt.soloBest,t=Math.floor(r.time);Nt.solo=null;Nt.soloBest=Math.max(old,t);r.text={ko:t>old?(old?'A new record! That’s your longest battle ever.':'What a battle! Can you last even longer next time?'):'Your longest battle is '+mmss(old)+'. Want another go?'}}
+      else Nt.solo=s;saveNight()}})}
+function testDrive(){if(!battleReady())return no3D();
   hideModal();state='battle';const back=()=>{endBattleView();showMap()};runBattle({sandbox:true,save:null,stars:72,quitLabel:'Stop the test drive',text:{ko:'That was a test drive, so nothing is saved.',btn:'Back to the map'},onEnd:back,onQuit:back})}
 function restoreMath(){
   const snap=mathSnap; if(!snap)return;
@@ -823,7 +838,7 @@ function runResumeHarness(){
   const el=$('#testOut'); el.hidden=false; el.textContent=(pass?'RESUME PASS ':'RESUME FAIL ')+out.filter(x=>x.ok).length+'/'+out.length+' '+JSON.stringify(out.filter(x=>!x.ok));
   window.__RESUME_RESULTS={pass,out};
 }
-window.__OLLIE={snapshotMath,freezeMath,restoreMath,runResumeHarness,testDrive,startLevel,get night(){return Nt},get battle(){return battle},get frozen(){return mathFrozen},get G(){return G},get state(){return state}};
+window.__OLLIE={snapshotMath,freezeMath,restoreMath,runResumeHarness,testDrive,justBattle,startLevel,get night(){return Nt},get battle(){return battle},get frozen(){return mathFrozen},get G(){return G},get state(){return state}};
 
 // grown-ups can hold the test button to jump straight into a battle
 {const b=$('#testBtn');let t0=0,iv=0;const stop=()=>{clearInterval(iv);t0=0;b.style.setProperty('--h','0%')},go=e=>{if(e.type==='keydown'&&(e.repeat||(e.key!=='Enter'&&e.key!==' ')))return;e.preventDefault();clearInterval(iv);t0=performance.now();iv=setInterval(()=>{const p=(performance.now()-t0)/1200;b.style.setProperty('--h',Math.min(100,p*100)+'%');if(p>=1){stop();testDrive()}},30)};

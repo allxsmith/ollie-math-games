@@ -23,6 +23,16 @@ The characters and the jokes come from [Ollie's First Game](https://github.com/S
 
 The math question is frozen before the battle and put back after it: the numbers, the asteroids, the clock, the score, the streak and the music. `index.html?resumeTest=1` checks each of those and prints `RESUME PASS`.
 
+## Just battle
+
+The big button on the map plays the battle with no fractions and no clock (`justBattle` in `index.html`, `endless` in `battle/game.js`).
+
+- It ends at a knockout. The card shows how long you lasted, how many baddies you poofed, your level, and your record, with Play again and Back to the map.
+- It saves every few seconds and when paused, so a run can be put down and picked up later with the same health.
+- It keeps its own save (`solo`) and record (`soloBest`). The night and the banked time from fractions are never touched, and neither are XP, stars or the streak.
+- Heroes still unlock with stars from the fractions.
+- After 8 minutes the baddies climb faster than in a fractions battle, so every run has an ending.
+
 ## The battle
 
 **Steering.** Drag anywhere, or WASD or the arrow keys. A second finger, the Dash button or Space dashes, which uses stamina. P or Esc pauses.
@@ -86,6 +96,7 @@ Tested by a script that plays the real page with simulated input and a software 
 - Win, knockout, quit, and a device with no 3D.
 - About 2,500 units walked in each direction, with no missing ground and the same places on return.
 - Seven battles in a row for each hero with a clumsy player that reacts late and wanders. The first two battles were nearly always won, and later ones were lost about one time in four.
+- Just battle: start, save, leave, come back, knockout, play again, and the fractions night left alone. A clumsy player mostly lasted 2 to 5 minutes, and the best run lasted 14.
 - Tablet, phone upright and phone sideways layouts, by screenshot.
 
 Not tested: a real tablet, phone or browser, real frame rates, and how the sound actually sounds.

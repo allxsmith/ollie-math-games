@@ -93,7 +93,7 @@ class Battle{
   icon(name,size){const k='i|'+name+'|'+size;if(!this.icons)this.icons={};if(!this.icons[k]){let m=this.M[name]||this.M['h_'+name];if(!m||HEROES[name]){m=this.M['h_'+name]||this.R.mesh(BT.models[name]());if(!this.M[name]&&!HEROES[name])this.M[name]=m}this.icons[k]=this.R.icon(m,size,{yaw:name==='feather'||name==='rainbow'?1.1:name==='egg'?.9:.42,tilt:name==='puck'||name==='rainbow'||name==='feather'?.75:name==='i_foot'?.2:.32,phase:.8})}return this.icons[k]}
 
   /* o: seconds of battle, save (a night to go on with, or null), stars (for unlocking heroes), gold (start with a golden egg),
-        sandbox (no clock), kick/title/back (words for the cards), onSave(save), onEnd(result) */
+        sandbox (no clock, every hero, nothing saved), endless (no clock, saved as it goes, over at a knockout), kick/title/back (words for the cards), onSave(save), onEnd(result) */
   start(o){
     this.o=o;this.on=true;this.sandbox=!!o.sandbox;this.glc.hidden=false;this.hudc.hidden=false;this.resize();this.keys={};this.ptr=null;this.t0=0;this.clock=0;this.err=null;
     this.g=null;this.mode='load';this.after=()=>{this.ready=true;if(o.save&&HEROES[o.save.hero])this.ui.show('resume');else this.ui.show('heroes')};
@@ -101,13 +101,13 @@ class Battle{
   }
   begin(hero,save){
     const h=HEROES[hero],m=h.mod||{},o=this.o;
-    const g=this.g={hero,save:save||null,seed:save?save.seed:1+Math.floor(Math.random()*1e6),t:save?save.t:0,left:o.sandbox?1e9:o.seconds,x:save?save.x:0,z:save?save.z:0,vx:0,vz:0,fx:1,fz:0,yaw:.3,ph:0,inv:2,dash:0,slowT:0,att:0,
+    const g=this.g={hero,save:save||null,seed:save?save.seed:1+Math.floor(Math.random()*1e6),t:save?save.t:0,left:o.sandbox||o.endless?1e9:o.seconds,x:save?save.x:0,z:save?save.z:0,vx:0,vz:0,fx:1,fz:0,yaw:.3,ph:0,inv:2,dash:0,slowT:0,att:0,
       lv:save?save.lv:1,xp:save?save.xp:0,kills:save?save.kills:0,wins:save?save.wins||0:0,ease:save?save.ease||0:0,weps:save?Object.assign({},save.weps):{[h.wep]:1},perks:save?Object.assign({},save.perks):{},sup:save?Object.assign({},save.sup):{},cd:{},mod:m,
       foes:[],shots:[],bad:[],gems:[],drops:[],zones:[],rings:[],stomps:[],whips:[],pals:[],flying:[],parts:[],nums:[],decals:[],orbit:{t:0,on:0},id:1,spawn:.2,shake:0,freeze:0,stop:0,startLv:save?save.lv:1,startKills:save?save.kills:0,startT:save?save.t:0,picked:[],toast:[],combo:0,comboT:0,biome:-1};
-    this.world.reset(g.seed);this.stats();g.hp=g.maxHp;g.sta=g.maxSta;g.need=this.needFor(g.lv);
+    this.world.reset(g.seed);this.stats();g.hp=g.maxHp;if(o.endless&&save){g.wind=save.wind?1:0;if(save.hp)g.hp=clamp(save.hp,g.maxHp*.3,g.maxHp)}g.sta=g.maxSta;g.need=this.needFor(g.lv);
     this.world.block(g,.4);if(save&&save.boss)this.spawnBoss(save.boss);
     this.mode='play';this.ui.hide();BT.sound&&BT.sound.scene('play');BT.sound&&BT.sound.play('crow');
-    if(!save)g.tutor=9;if(o.gold)g.golden=.8;this.say(save?'Round '+(Math.floor(g.t/60)+1)+'!':'Protect the coop!','#ffe14a');
+    if(!save)g.tutor=9;if(o.gold)g.golden=.8;this.say(save?o.endless?'Back in the fight!':'Round '+(Math.floor(g.t/60)+1)+'!':'Protect the coop!','#ffe14a');
     this.cam={x:g.x,z:g.z};
   }
   needFor(l){return Math.round(3+l*2.6+l*l*.36)}
@@ -118,7 +118,8 @@ class Battle{
     g.arm=(m.arm||0)+q('armor')*1.4+min*.25;g.mag=2*(1+(m.mag||0)+q('magnet')*.38);g.luck=(m.luck||0)+q('clover')*.18;g.regen=q('bandaid')*.45;
     if(old&&g.maxHp>old)g.hp=Math.min(g.maxHp,g.hp+g.maxHp-old);
   }
-  saveNight(){const g=this.g,b=g.foes.find(e=>e.boss&&e.hp>0);return {v:1,ease:g.ease||0,hero:g.hero,seed:g.seed,t:Math.round(g.t*10)/10,x:Math.round(g.x*10)/10,z:Math.round(g.z*10)/10,lv:g.lv,xp:g.xp,kills:g.kills,wins:g.wins,weps:g.weps,perks:g.perks,sup:g.sup,boss:b?Math.round(b.hp):0}}
+  saveNight(){const g=this.g,b=g.foes.find(e=>e.boss&&e.hp>0);return {v:1,ease:g.ease||0,hero:g.hero,seed:g.seed,t:Math.round(g.t*10)/10,x:Math.round(g.x*10)/10,z:Math.round(g.z*10)/10,lv:g.lv,xp:g.xp,kills:g.kills,wins:g.wins,weps:g.weps,perks:g.perks,sup:g.sup,wind:g.wind?1:0,hp:Math.round(g.hp),boss:b?Math.round(b.hp):0}}
+  keep(){if(this.o.endless&&this.g&&this.g.hp>0&&this.o.onSave){this.g.keptAt=this.clock;this.o.onSave(this.saveNight(),null)}}
 
   // ---------- frame ----------
   resize(){
@@ -168,6 +169,7 @@ class Battle{
       const s=Math.ceil(g.left);if(s<=5&&s!==g.tick){g.tick=s;BT.sound&&BT.sound.play('tick')}
       if(g.golden){g.golden-=dt;if(g.golden<=0){g.golden=0;g.drops.push({k:'goldegg',x:g.x+1.6,z:g.z+.6,t:0,vy:5,y:3})}}
       if(g.tutor>0)g.tutor-=dt;
+      if(this.o.endless&&this.clock-(g.keptAt||0)>8)this.keep();
     }
     if(g.freeze>0)g.freeze-=dt;
     if(this.mode!=='ko')this.moveHero(dt);else{g.ph+=dt*2;g.koT+=dt;if(g.koT>2.1&&!g.koDone){g.koDone=1;this.endBout(true)}}
@@ -203,7 +205,8 @@ class Battle{
 
   // ---------- waves ----------
   // ease: every knockout makes the next battles a bit kinder, every win takes one step of that back
-  tough(){const m=this.g.t/60,z=this.g.ease||0;return {hp:(1+.27*m+.08*m*m)*Math.pow(.86,z),dmg:Math.pow(.84,z)*(.5+.5*Math.min(1,m/3.5))*(1+.06*m),spd:Math.min(1.35,1+.022*m)}}
+  // late: with no clock to end it, a straight battle keeps climbing after the first Grand Witch, so every run has an ending
+  tough(){const m=this.g.t/60,z=this.g.ease||0,l=this.o.endless?Math.max(0,m-8):0;return {hp:(1+.27*m+.08*m*m)*(1+.1*l)*Math.pow(.86,z),dmg:Math.pow(.84,z)*(.5+.5*Math.min(1,m/3.5))*(1+.06*m)*(1+.16*l+.035*l*l),spd:Math.min(1.35,1+.022*m)+Math.min(.45,l*.04)}}
   foe(k,x,z,o){
     const g=this.g,d=FOES[k],s=this.tough(),hp=d.hp*(d.boss?1+.8*g.wins:s.hp),e=Object.assign({k,d,x,z,hp,max:hp,shield:d.shield?d.shield*s.hp:0,spd:d.spd*s.spd*rnd(.9,1.1),r:d.r,dmg:d.dmg*s.dmg,id:g.id++,ph:rnd(0,9),yaw:0,flash:0,kx:0,kz:0,wet:0,sq:0,cd:rnd(1,2.5),st:0,boss:d.boss,elite:d.elite,born:0,hitT:0},o);
     if(k==='broomwitch')this.aim(e);g.foes.push(e);return e;
@@ -394,7 +397,7 @@ class Battle{
   }
   finish(){const o=this.o,r=this.result;this.close();o.onEnd&&o.onEnd(r)}
   close(){this.on=false;this.g=null;this.mode='off';this.ui&&this.ui.hide();this.glc.hidden=true;this.hudc.hidden=true;BT.sound&&BT.sound.scene('off')}
-  pause(){if(this.mode==='play'){this.back='play';this.mode='pause';this.ptr=null;this.keys={};this.ui.show('pause')}}
+  pause(){if(this.mode==='play'){this.back='play';this.mode='pause';this.keep();this.ptr=null;this.keys={};this.ui.show('pause')}}
   unpause(){if(this.mode==='pause'){this.ui.hide();this.mode='play'}}
   quit(){const r={quit:true,save:this.g&&!this.sandbox?this.saveNight():null};if(r.save&&this.o.onSave)this.o.onSave(r.save,r);const o=this.o;this.close();o.onQuit?o.onQuit(r):o.onEnd&&o.onEnd(r)}
 
